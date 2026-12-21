@@ -1,0 +1,16 @@
+{
+  "colors": { "theme": "#14807a", "themeDark": "#2b5874" },
+  "contact": {
+    "name": "Tehnička škola Ruđera Boškovića",
+    "address": "Getaldićeva 4, 10000 Zagreb",
+    "emails": ["marijana.krnic@skole.hr", "maja.medenjak@skole.hr", "knjiznica.tsrb@gmail.com"],
+    "website": "https://www.tsrb.hr"
+  },
+  "social": [
+    {
+      "label": "Facebook",
+      "href": "https://www.facebook.com/p/Knji%C5%BEnica-Tehni%C4%8Dke-%C5%A1kole-Ru%C4%91era-Bo%C5%A1kovi%C4%87a-100063592842215/"
+    },
+    { "label": "Instagram", "href": "https://www.instagram.com/knjiznica_tsrb/" }
+  ]
+}

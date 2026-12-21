@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STEAM fanzin</title>
+  <meta name="description" data-i18n-content="meta.home.description">
+  <meta property="og:title" content="STEAM fanzin">
+  <meta property="og:description" data-i18n-content="meta.home.description">
+  <meta property="og:image" content="assets/img/issues/issue-2-wide.jpg">
+  <link rel="icon" href="assets/img/ikona.svg" type="image/svg+xml">
+
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <script type="module" src="assets/js/main.js" blocking="render"></script>
+</head>
+<body>
+
+<site-header page="home"></site-header>
+
+<main id="main">
+
+  <!-- 01 POČETNI ZASLON ===================================================== -->
+  <section class="hero">
+    <div class="hero__art">
+      <picture>
+        <source media="(max-width: 640px)" srcset="assets/img/hero/hills-phone.webp" width="1240" height="1560">
+        <img src="assets/img/hero/hills-1920.webp" alt="" width="1920" height="1340" fetchpriority="high"
+             srcset="assets/img/hero/hills-1280.webp 1280w, assets/img/hero/hills-1920.webp 1920w, assets/img/hero/hills-2880.webp 2880w"
+             sizes="max(100vw, 162vh)">
+      </picture>
+      <!-- The lower edge, under the first screen: lower at both ends, with a gentle bulge on the right -->
+      <svg class="hero__edge" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92C38 42 140 0 290 0 440 0 590 72 775 72 875 72 945 66 1000 54V200H0Z"/></svg>
+    </div>
+    <div class="hero__text">
+      <h1 class="hero__title"><span>STEAM</span> <span>fanzin</span></h1>
+      <p class="hero__motto" lang="hr">Ruđerov prozor u budućnost</p>
+      <a class="btn btn--secondary" href="about.html"><span data-i18n="hero.ctaAbout"></span></a>
+    </div>
+  </section>
+
+  <!-- 02 CILJEVI (sadrzaj/ciljevi.json) ============================================================ -->
+  <section class="section" id="ciljevi">
+    <div class="container">
+      <h2 class="section-title" data-i18n="goals.title"></h2>
+      <div data-goals></div>
+    </div>
+  </section>
+
+
+  <!-- 03 VIJESTI ============================================================ -->
+  <section class="section" id="vijesti">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="news.title"></h2>
+        <a class="btn btn--secondary" href="news.html"><span data-i18n="news.all"></span> <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="news-grid news-grid--three" data-latest-news>
+        <noscript><p class="empty-state">Za prikaz vijesti potreban je JavaScript.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 04 ČASOPIS ============================================================ -->
+  <section class="section" id="casopis">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="issues.title"></h2>
+      </div>
+      <div data-issues></div>
+
+      <!-- Tijek (sadrzaj/tijek.json) -->
+      <div class="subsection" id="tijek-casopisa">
+        <h3 class="subsection__title" data-i18n="activities.title"></h3>
+        <div data-activities></div>
+      </div>
+
+      <!-- Brojke (computed from sadrzaj/casopis.json) -->
+      <div class="subsection" id="brojke">
+        <h3 class="subsection__title" data-i18n="numbers.title"></h3>
+        <div data-numbers></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 05 CITATI (sadrzaj/citati.json) ============================================ -->
+  <section class="section">
+    <div class="container">
+      <div class="quotes" data-quotes></div>
+    </div>
+  </section>
+
+
+  <!-- 06 PARTNERI (sadrzaj/partneri.json, people: sadrzaj/casopis.json) ====== -->
+  <section class="section" id="partneri">
+    <div class="container">
+      <h2 class="section-title" data-i18n="partners.title"></h2>
+      <div data-partners></div>
+    </div>
+  </section>
+
+</main>
+
+<site-footer></site-footer>
+
+</body>
+</html>

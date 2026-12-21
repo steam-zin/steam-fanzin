@@ -1,0 +1,22 @@
+[
+  {
+    "name": { "hr": "Časopis", "en": "Journal" },
+    "color": "#2f6bea"
+  },
+  {
+    "name": { "hr": "Događanje", "en": "Event" },
+    "color": "#ef6a32"
+  },
+  {
+    "name": { "hr": "Partneri", "en": "Partners" },
+    "color": "#c93d90"
+  },
+  {
+    "name": { "hr": "Radionica", "en": "Workshop" },
+    "color": "#d09400"
+  },
+  {
+    "name": { "hr": "Projekt", "en": "Project" },
+    "color": "#12a08a"
+  }
+]

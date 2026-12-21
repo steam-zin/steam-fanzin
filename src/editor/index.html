@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Editor — STEAM fanzin</title>
+  <link rel="icon" href="../assets/img/ikona.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+
+  <link rel="stylesheet" href="editor.css">
+  <script src="provjera.js"></script>
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+
+<!-- The real page; it is edited by clicking on it (platno.js) -->
+<main class="stage" data-stage>
+  <iframe class="stage__frame" title="Stranica" data-frame></iframe>
+</main>
+
+<!-- Everything else is in its menu (editor.js); it can be dragged anywhere (gumb.js) -->
+<button class="editor-button" type="button" hidden data-button aria-label="Izbornik Editora" aria-expanded="false" title="Izbornik (možete ga pomaknuti)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg>
+  <b data-count></b>
+</button>
+
+<div class="toast" data-toast role="status" hidden></div>
+<input type="file" accept=".json,.zip,application/json,application/zip" multiple data-load-input hidden>
+
+</body>
+</html>

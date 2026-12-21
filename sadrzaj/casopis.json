@@ -1,0 +1,91 @@
+[
+  {
+    "id": "broj-1",
+    "title": { "hr": "Broj 1", "en": "Issue 1" },
+    "schoolYear": "2024./2025.",
+    "published": { "hr": "2025.", "en": "2025" },
+    "pages": 96,
+    "copies": 110,
+    "cover": "sadrzaj/datoteke/issue-1.jpg",
+    "link": "https://online.fliphtml5.com/xenxk/nbru/?1756275535914#p=1",
+    "articles": [
+      {
+        "title": "AI zna odgovoriti, ali ti ne znaš pitati: vodič za promptno inženjerstvo",
+        "author": "Bruno Filipović",
+        "field": "T",
+        "page": 6
+      },
+      { "title": "Rubikova kocka: igra koja otvara vrata novim spoznajama", "author": "Ivan Markić", "field": "M", "page": 18 },
+      { "title": "Mreža iza mreže", "author": "Niko Josipović", "field": "M", "page": 35 },
+      {
+        "title": "Razumijevanje umjetne inteligencije na temelju primjene u ekonomiji",
+        "author": "Maks Gregorić",
+        "field": "T",
+        "page": 52
+      },
+      { "title": "COMP — razvoj vlastitog retroračunala", "author": "Lovro Lopatić", "field": "E", "page": 75 }
+    ],
+    "pictures": [
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-citatelj.webp", "author": "Hana Solaković", "class": "1.N" },
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-robot-s-kockom.webp", "author": "Hana Solaković", "class": "1.N" },
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-robot-konobar.webp", "author": "Hana Solaković", "class": "1.N" },
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-provalnik.webp", "author": "Hana Solaković", "class": "1.N" },
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-kocka.webp", "author": "Martina Likokur", "class": "2.O" },
+      { "kind": "illustration", "image": "sadrzaj/datoteke/1-portret.webp", "author": "Anja Mršo", "class": "3.D" },
+      { "kind": "photo", "author": "Marin Majić", "class": "3.E", "image": "sadrzaj/datoteke/slika.webp" }
+    ],
+    "partners": {
+      "pmf": ["prof. dr. sc. Aleksandra Čižmešija", "prof. dr. sc. Vjekoslav Kovač", "doc. dr. sc. Marko Horvat"],
+      "fer": [
+        "izv. prof. dr. sc. Dario Bojanjac",
+        "prof. dr. sc. Mario Cifrek",
+        "doc. dr. sc. Tomislav Jagušt",
+        "Matej Zubić, student",
+        "Božo Đerek, student"
+      ]
+    }
+  },
+  {
+    "id": "wb5hbg",
+    "title": { "hr": "Broj 2", "en": "Issue 2" },
+    "schoolYear": "2025./2026.",
+    "published": { "hr": "srpanj 2026.", "en": "" },
+    "pages": 116,
+    "copies": 120,
+    "cover": "sadrzaj/datoteke/naslovnica.webp",
+    "link": "https://online.fliphtml5.com/xenxk/STEAM-fanzin-2_FINAL---s-koricama/",
+    "articles": [
+      { "title": "Dopplerov učinak", "author": "Niko Josipović", "field": "S", "page": 9 },
+      { "title": "LEAN metodologija i njena primjena u Industriji 4.0", "author": "Luka Pejić", "field": "E", "page": 21 },
+      { "title": "Matematička interpretacija 4D prostora", "author": "Ivan Markić", "field": "M", "page": 41 },
+      { "title": "Erdőseva metoda", "author": "Niko Josipović", "field": "M", "page": 53 },
+      { "title": "Od Cezara do RSA: putovanje kroz svijet kriptografije", "author": "Fran Klasić", "field": "T", "page": 73 },
+      { "title": "Sigurna nesigurnost: psihologija u kibernetičkoj sigurnosti", "author": "Borna Štefan", "field": "T", "page": 87 },
+      { "title": "Pogled na svijet jednog maturanta", "author": "Niko Josipović", "field": "A", "page": 103 }
+    ],
+    "pictures": [
+      { "kind": "illustration", "author": "Martina Likokur", "class": "3.0", "image": "sadrzaj/datoteke/slika-2.webp" },
+      { "kind": "illustration", "author": "Mislav Antunović", "image": "sadrzaj/datoteke/slika-3.webp", "class": "1.B" },
+      { "kind": "illustration", "author": "Anja Mršo", "image": "sadrzaj/datoteke/slika-4.webp", "class": "4.D" },
+      { "kind": "illustration", "author": "Anja Mršo", "image": "sadrzaj/datoteke/slika-5.webp", "class": "4.D" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-6.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-7.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-8.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-9.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-10.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-11.webp", "class": "1.E" },
+      { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-12.webp", "class": "1.E" }
+    ],
+    "partners": {
+      "pmf": [
+        "prof. dr. sc. Aleksandra Čižmešija",
+        "prof. dr. sc. Filip Najman",
+        "doc. dr. sc. Igor Ciganović",
+        "doc. dr. sc. Vanja Wagner",
+        "Marko Husar, univ. mag. phys."
+      ],
+      "fer": ["izv. prof. dr. sc. Dario Bojanjac", "prof. dr. sc. Marin Vuković"],
+      "ffsz": ["prof. dr. sc. Ivana Hromatko"]
+    }
+  }
+]

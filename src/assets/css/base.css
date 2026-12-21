@@ -1,0 +1,156 @@
+/* ==========================================================================
+   base.css — design tokens, reset, typography, layout primitives
+   The colours are in theme.css; everything uses its variables.
+   ========================================================================== */
+
+:root {
+  /* Type */
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;   /* the one typeface of the whole site */
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius:    12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 2px 8px color-mix(in srgb, var(--ink) 4%, transparent);
+  --shadow:    0 2px 4px color-mix(in srgb, var(--ink) 4%, transparent), 0 12px 32px -8px color-mix(in srgb, var(--ink) 16%, transparent);
+  --shadow-lg: 0 24px 60px -20px color-mix(in srgb, var(--ink) 35%, transparent);
+
+  /* Layout */
+  --container:     1200px;
+  --gutter:        clamp(1rem, 4vw, 2rem);
+  --section-space: clamp(2.75rem, 5.5vw, 4.5rem);
+  --header-h:      76px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+[data-field="S"] { --field: var(--field-s); }
+[data-field="T"] { --field: var(--field-t); }
+[data-field="E"] { --field: var(--field-e); }
+[data-field="A"] { --field: var(--field-a); }
+[data-field="M"] { --field: var(--field-m); }
+
+
+/* ---------- Reset ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;            /* no scrollbar: the coloured line at the top shows the position */
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+/* Set on the first click (main.js): links on the page glide to their section, while a page
+   that opens at a section (index.html#casopis) is there at once. */
+html.smooth-scroll { scroll-behavior: smooth; }
+
+/* Between two pages the new one appears over the old one, which stays fully visible
+   underneath, so the screen never turns pale in between. The header doesn't fade at all. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation: none; }
+::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(*) { animation: page-in .16s ease-out; mix-blend-mode: normal; }
+::view-transition-new(site-header) { animation: none; }
+@keyframes page-in { from { opacity: 0; } }
+.site-header { view-transition-name: site-header; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* English: the text is hidden until it is translated (scripts/render.mjs), 2 s at most */
+.is-translating body { visibility: hidden; animation: show-anyway 0s 2s forwards; }
+@keyframes show-anyway { to { visibility: visible; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html::-webkit-scrollbar { display: none; }
+/* On a short page the footer is still at the bottom of the screen */
+body:has(> site-footer) { display: flex; flex-direction: column; min-height: 100vh; }
+body > main { flex: 1 0 auto; }
+site-header { display: contents; }      /* a box of its own would keep the sticky header inside it */
+
+[hidden] { display: none !important; }
+
+img, svg, video, iframe { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+figure { margin: 0; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.smooth-scroll { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* ---------- Layout ---------- */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container--narrow { max-width: calc(780px + 2 * var(--gutter)); }
+
+.section { padding-block: var(--section-space); }
+
+
+/* ---------- Section headings ---------- */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.section-title { font-size: clamp(2rem, 4vw, 3rem); }
+
+/* A smaller part of the same section */
+.subsection { margin-top: clamp(2.75rem, 5vw, 4rem); }
+.subsection__title { margin-bottom: 1.25rem; font-size: clamp(1.5rem, 2.4vw, 1.875rem); }
+
+.lead {
+  font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.muted { color: var(--muted); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

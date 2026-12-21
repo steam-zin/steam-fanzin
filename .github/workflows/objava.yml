@@ -1,0 +1,56 @@
+# Publishes the website to GitHub Pages on every change to the main branch.
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: Objava stranice
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false     # a publish that has started is finished; the newest change comes right after it
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write             # takes the deleted news and pictures out of the repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the whole history: it shows which pictures were used before (scripts/obrisane.mjs)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Čišćenje obrisanih vijesti i slika
+        continue-on-error: true
+        run: |
+          node scripts/obrisane.mjs
+          git add --all
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "Obrisane vijesti i slike"
+          git push || echo "::warning::Obrisano je ostalo u repozitoriju; pokušat će se ponovno pri sljedećoj objavi."
+      - name: Izrada stranice
+        run: node scripts/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

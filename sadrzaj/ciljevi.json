@@ -1,0 +1,27 @@
+[
+  {
+    "title": { "hr": "Prepoznati darovitost", "en": "Recognise giftedness" },
+    "text": { "hr": "Tekst", "en": "Text" },
+    "image": "sadrzaj/datoteke/1-prepoznati.webp"
+  },
+  {
+    "title": { "hr": "Izaći iz okvira kurikuluma", "en": "Go beyond the curriculum" },
+    "text": { "hr": "Tekst", "en": "Text" },
+    "image": "sadrzaj/datoteke/2-okvir.webp"
+  },
+  {
+    "title": { "hr": "Pružiti podršku", "en": "Connect students with experts" },
+    "text": { "hr": "Tekst", "en": "Text" },
+    "image": "sadrzaj/datoteke/3-most.webp"
+  },
+  {
+    "title": { "hr": "Objaviti stručni rad", "en": "Publish a paper" },
+    "text": { "hr": "Tekst", "en": "Text" },
+    "image": "sadrzaj/datoteke/4-rad.webp"
+  },
+  {
+    "title": { "hr": "Razviti održiv model", "en": "Build a lasting model" },
+    "text": { "hr": "Tekst", "en": "Text" },
+    "image": "sadrzaj/datoteke/5-model.webp"
+  }
+]

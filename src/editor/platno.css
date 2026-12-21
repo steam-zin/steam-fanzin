@@ -1,0 +1,145 @@
+/* Added to the website's page while it is shown in the editor (platno.js): frames around what can
+   be changed, and the buttons over it. Nothing here moves the content of the page. */
+
+[data-edit], [data-i18n] { cursor: text; }
+[data-edit]:is(img, button, a, div, ul, header, address), :is(img, button, a, div, ul, header, address) > [data-edit]:is(img), [data-news], [data-news] a { cursor: pointer; }
+.toc__field[data-edit] { cursor: pointer; }
+
+:is([data-edit], [data-i18n], [data-news]):hover, .is-typing { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 3px; }
+:is(.toc__title, .issue-tab > span, .quote figcaption, .person__head > div) > :is([data-edit]:hover, .is-typing) { margin-inline: -6px; padding-inline: 6px; outline-offset: -2px; }      /* texts right under each other: their frames would overlap */
+.issue__contributors > h4:is(:hover, .is-typing) { outline-offset: 1px; }
+:is(.card > [data-edit], .person__bio):is(:hover, .is-typing) { outline-offset: -5px; border-radius: 5px; }
+.site-nav a:has(> :is([data-i18n]:hover, .is-typing)) { text-decoration-color: transparent; }
+.partner[data-edit]:hover, .drawings[data-edit]:hover, .phase__when:hover, [data-news]:hover { outline-offset: 2px; border-radius: var(--radius-sm); }
+.issue__panel { overflow: clip; overflow-clip-margin: 4px; }
+.site-footer__body :is([data-edit], [data-i18n]):hover, .site-footer__body .is-typing { outline-color: #fff; }
+[data-edit]:focus:not(:focus-visible), [data-i18n]:focus:not(:focus-visible) { outline: none; }
+.is-typing, .is-typing:focus { outline: 2px solid var(--brand) !important; -webkit-user-select: text; user-select: text; white-space: pre-wrap; cursor: text; animation: none !important; }
+.site-footer__body .is-typing { outline-color: #fff !important; }
+.site-footer__body :is([data-edit], [data-i18n]):empty { display: inline-block; }
+.btn .is-typing { white-space: pre; }      /* a button stays in one line */
+.btn :is([data-edit], [data-i18n]):hover, .btn .is-typing { outline-color: currentColor !important; }      /* only the text; beside it the button works */
+
+/* An empty field says what belongs there */
+[data-edit]:empty:not(img)::before { content: attr(data-hint) !important; opacity: .5; font-weight: 500; }
+[data-edit]:empty:not(img) { min-width: 4rem; }
+
+/* A category: the first click chooses it, like a tab, and then its name can be typed */
+.chip:not([aria-pressed="true"]) > [data-edit]:hover { outline: none; cursor: pointer; }
+.chip > .is-typing { white-space: pre; }
+.chip > :is([data-edit]:hover, .is-typing) { outline-offset: 1px; }
+
+/* Buttons that add */
+.edit-add { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1.1rem; border: 2px dashed var(--brand) !important; border-radius: var(--radius-sm) !important; background: #fff !important; color: var(--brand) !important; font: 700 .925rem/1.2 var(--font) !important; cursor: pointer; }
+.edit-add:hover { background: var(--brand-soft) !important; outline: none !important; }
+:is(.goals, .timeline, .partners, .block__grid, .numbers, .photos, .empty-state) ~ .edit-add { margin-top: 1.5rem; }
+.timeline ~ .edit-add { margin-top: calc(clamp(1.5rem, 2.8vw, 2.25rem) + 1.25rem); }
+.toc ~ .edit-add { margin: .25rem clamp(1rem, 2vw, 1.5rem) 1.1rem; }
+.issue__contributors .edit-add { margin-top: .75rem; }
+.issue__cover .edit-add { justify-content: center; width: 100%; aspect-ratio: 800 / 1132; }
+.issue__actions .edit-add { justify-content: center; }
+.issue__head [data-edit]:empty { display: inline-block; }
+:is([data-goals], [data-activities], [data-partners]) > .edit-add:first-child { margin-top: 2rem; }
+.quotes__controls .edit-add { margin-left: auto; }
+.quotes > .edit-add { justify-self: start; }
+.quote ~ .edit-add { margin-top: 1.5rem; }
+.site-footer .edit-add { margin-top: .75rem; }
+
+/* Over the page: the buttons of an item and what a click does */
+.edit-tools, .edit-tip { position: absolute; z-index: 40; }
+.edit-tools[hidden], .edit-tip[hidden] { display: none; }
+/* The dark background is the line between the buttons */
+.edit-tools { display: flex; gap: 2px; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--ink); }
+.edit-tools button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: #fff; color: var(--ink); font: 700 1rem/1 var(--font); cursor: pointer; }
+.edit-tools button:hover:enabled { background: var(--ink); color: #fff; }
+.edit-tools button:disabled { color: var(--line-2); cursor: default; }
+.edit-tools [data-tool="remove"] { color: #c2372b; }
+.edit-tools [data-tool="remove"]:hover:enabled { background: #c2372b; }
+
+/* The corner of a photo in a section: makes it smaller or larger (platno.js); while it is dragged, how wide it is */
+.edit-resize { position: absolute; z-index: 40; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid var(--ink); border-radius: 3px; background: #fff; cursor: nwse-resize; touch-action: none; user-select: none; }
+.edit-resize::before { content: ""; position: absolute; inset: -9px; }      /* easier to catch */
+.edit-resize.is-left { cursor: nesw-resize; }
+.edit-resize[hidden] { display: none; }
+.edit-resize:hover, .edit-resize.is-dragged { background: var(--ink); }
+.edit-resize[data-size]::after { content: attr(data-size); position: absolute; top: 22px; left: 50%; translate: -50%; padding: .2rem .5rem; border-radius: var(--radius-sm); background: var(--ink); color: #fff; font: 700 13px/1.3 var(--font); white-space: nowrap; }
+.edit-tip { padding: .3rem .6rem; border-radius: 4px; background: var(--ink); color: #fff; font: 700 .8rem/1.3 var(--font); pointer-events: none; }
+
+/* What would get in the way */
+.year-tabs .edit-add { border-style: dashed !important; }
+.toc--animate li { animation: none; }
+
+/* Nothing starts to move by itself while the page is being edited */
+*, *::before, *::after { animation: none !important; }
+
+/* A change that was clicked in the list */
+.is-pointed { outline: 4px solid #ef6a32 !important; outline-offset: 6px; border-radius: 3px; }
+
+/* A news */
+.edit-language { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.75rem; }
+.article .edit-add { margin-right: .6rem; }
+.article .edit-language .edit-add { margin-right: 0; }
+.meta .edit-add { min-height: 34px; margin: 0; padding: .25rem .75rem; font-size: .85rem !important; }
+.article__add { margin-top: clamp(2rem, 4vw, 3rem); }
+:is(.article__documents, .article__gallery) .edit-add { margin-top: 1.1rem; }
+.prose + .edit-add, .prose ~ .edit-add { margin-top: 2rem; }
+
+/* Its photo: only on its card in the block of news */
+.article__cover { display: flex; align-items: center; gap: 1rem; margin-block: 1.5rem 1.25rem; }
+.article__cover-image, .article__cover > .edit-add { flex: none; width: 10.5rem; aspect-ratio: 16 / 10; }
+.article__cover-image { display: block; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--brand-soft); }
+.article__cover-image img { width: 100%; height: 100%; object-fit: cover; }
+.article__cover > .edit-add { justify-content: center; margin: 0; padding: .25rem .5rem; text-align: center; white-space: normal; }
+.article__cover p { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+.prose[data-edit].is-typing { white-space: normal; }
+.prose[data-edit]:is(:hover, .is-typing) { outline-offset: 14px; }
+.prose .embed iframe { pointer-events: none; }
+.prose .embed { cursor: default; }
+.gallery [data-edit] { cursor: pointer; }
+
+/* Sections, on "O projektu" and in a news */
+.block + .block-add { padding-block: .5rem 5rem; }
+h1 + .block-add { padding-block: 3.25rem 5rem; }      /* no sections yet */
+[data-about] > .edit-language { margin-block: 1.75rem .5rem; }
+.edit-language + .block { padding-top: 3.25rem; }      /* its frame begins under the button */
+.block .prose[data-edit] { min-height: 4.5rem; }
+/* The title of a section: its ✕ beside it; one taken away can be added again */
+.section-title[data-item] { width: fit-content; min-width: 5em; max-width: 100%; }
+.block [data-add$="/title"] { margin: 0 0 1.25rem; }
+.block .prose[data-edit]:is(:hover, .is-typing) { outline-offset: 8px; }
+.block__photo--empty { display: grid; aspect-ratio: 1; }
+.block--photo .block__photo--empty { aspect-ratio: 2 / 1; }
+.block__photo--empty .edit-add { justify-content: center; width: 100%; height: 100%; }
+.person__head .edit-add { flex: none; justify-content: center; width: 84px; min-height: 84px; padding: .25rem; font-size: .78rem !important; line-height: 1.35 !important; white-space: normal; }
+.quote p[data-edit]:empty::after { content: none; }
+.photos:not(:has(button)) + .edit-add { justify-content: center; width: 100%; min-height: 180px; }
+/* A section while the pointer is on its buttons: a frame 14px around its content (SECTION_FRAME in platno.js), the buttons on its top right corner */
+.is-marked > .container { position: relative; }
+.is-marked > .container::after { content: ""; position: absolute; inset: -14px calc(var(--gutter) - 14px); border: 2px dashed var(--ink); border-radius: var(--radius-sm); pointer-events: none; }
+.edit-tools [data-tool="look"] { width: auto; padding-inline: .7rem; font-size: .85rem; }
+
+/* Over a longer text: bold, headings, lists… */
+.edit-bar { position: fixed; z-index: 45; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: #fff; box-shadow: 0 14px 34px -14px rgb(0 0 0 / .45); overflow: hidden; }
+.edit-bar[hidden], .edit-bar [hidden] { display: none; }
+.edit-bar > div { display: flex; }
+.edit-bar button { display: grid; place-items: center; min-width: 40px; height: 38px; padding: 0 .65rem; border: 0; background: #fff; color: var(--ink); font: 600 .9rem/1 var(--font); cursor: pointer; }
+.edit-bar button + button { border-left: 1px solid var(--line); }
+.edit-bar button b { font-size: 1.05rem; font-weight: 800; }
+.edit-bar button i { font-size: 1.05rem; }
+.edit-bar button:hover:enabled { background: var(--brand-soft); }
+.edit-bar button[aria-pressed="true"] { background: var(--ink) !important; color: #fff; }
+.edit-bar button:disabled { opacity: .3; cursor: default; }
+.edit-bar form { display: flex; }
+.edit-bar input { width: min(340px, 60vw); height: 38px; padding: 0 .85rem; border: 0; background: #fff; color: var(--ink); font: 500 .95rem/1 var(--font); outline: none; }
+.edit-bar form button { border-left: 1px solid var(--line); color: var(--brand); font-weight: 700; }
+@media (max-width: 560px) { .edit-bar button { min-width: 34px; padding: 0 .45rem; } }
+.edit-tools button[hidden] { display: none; }
+.article__phase { pointer-events: none; }        /* chosen with the category */
+
+/* Until it is translated, the page shows the text in the other language */
+.prose.is-untranslated:not(.is-typing) { opacity: .5; }
+[data-edit]:empty:not(img)::before { white-space: pre-line; }
+
+/* A started news, in the list */
+.news-card[data-new] .news-card__media::after { content: "Nije objavljeno"; position: absolute; left: 0; bottom: 0; padding: .45rem .8rem; border: solid var(--ink); border-width: 2px 2px 0 0; border-top-right-radius: var(--radius-sm); background: #ef6a32; color: var(--ink); font: 700 .78rem/1.5 var(--font); }
+html[lang="en"] .news-card[data-new] .news-card__media::after { content: "Not published"; }

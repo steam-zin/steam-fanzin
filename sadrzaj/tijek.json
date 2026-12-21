@@ -1,0 +1,45 @@
+[
+  {
+    "id": "broj-1",
+    "title": { "hr": "Broj 1", "en": "Issue 1" },
+    "schoolYear": "2024./2025.",
+    "phases": [
+      {
+        "title": { "hr": "Prepoznavanje darovitih učenika", "en": "Identifying gifted students" },
+        "text": {
+          "hr": "U suradnji sa Školskim timom za darovite prepoznati su daroviti učenici",
+          "en": "Gifted students were recognized in cooperation with the School Team for the Gifted"
+        },
+        "start": "2024-10",
+        "end": "2024-10"
+      },
+      {
+        "title": { "hr": "Informacijska pismenost", "en": "Information literacy" },
+        "text": { "hr": "Tekst", "en": "Text" },
+        "start": "2024-11",
+        "end": "2024-12"
+      },
+      {
+        "title": { "hr": "Mentoriranje u školi", "en": "Mentoring at school" },
+        "text": { "hr": "Tekst", "en": "Text" },
+        "start": "2024-11",
+        "end": "2024-12"
+      },
+      {
+        "title": { "hr": "Vanjski mentori i izrada članaka", "en": "Research with external mentors" },
+        "text": {
+          "hr": "Uspostavljena je suradnja s vanjskim stručnjacima iz akademske zajednice te su izrađeni stručni članci.",
+          "en": "Cooperation with external experts from the academic community was established and expert articles were prepared."
+        },
+        "start": "2025-01",
+        "end": "2025-04"
+      },
+      {
+        "title": { "hr": "Objava završne publikacije", "en": "Publication of the final publication" },
+        "text": { "hr": "Tekst.", "en": "Text." },
+        "start": "2025-05",
+        "end": "2025-06"
+      }
+    ]
+  }
+]

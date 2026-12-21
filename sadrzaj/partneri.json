@@ -1,0 +1,10 @@
+[
+  { "id": "pmf", "name": "Prirodoslovno-matematički fakultet Sveučilišta u Zagrebu", "logo": "sadrzaj/datoteke/pmf.jpg" },
+  {
+    "id": "fer",
+    "name": "Fakultet elektrotehnike i računarstva Sveučilišta u Zagrebu",
+    "logo": "sadrzaj/datoteke/fer.svg",
+    "wide": true
+  },
+  { "id": "ffsz", "name": "Filozofski fakultet Sveučilišta u Zagrebu", "logo": "sadrzaj/datoteke/logo.webp" }
+]

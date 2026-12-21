@@ -1,0 +1,58 @@
+/* ==========================================================================
+   theme.css — BOJE CIJELE STRANICE / all the colours of the website
+
+   Prve tri boje mijenjaju se u editoru (Boje i kontakt) ili u sadrzaj/postavke.json,
+   a ne ovdje: pri objavi se upišu u ovu datoteku. Sve ostalo (gumbi, poveznice,
+   pozadine, grafovi, podnožje, tekst) izračuna se iz njih, sa svjetlinom koja
+   ostaje čitljiva uz svaku boju.
+   ========================================================================== */
+
+:root {
+  --theme:      #14807a;   /* glavna boja: puni gumbi, poveznice, grafovi, vremenska crta, svijetla brda */
+  --theme-dark: #2b5874;   /* tamne plohe: podnožje i tamna brda iznad njega */
+  --sky:        #f5faf4;   /* svijetli prozor iza naslova; ista boja kao na ilustraciji */
+}
+
+/* ---------- Izračunato iz boja gore / calculated, no need to edit ---------- */
+
+:root {
+  --brand:        oklch(from var(--theme) .49 c h);
+  --brand-strong: oklch(from var(--theme) .38 calc(c * .85) h);
+  --brand-soft:   oklch(from var(--theme) .95 calc(c * .2) h);
+
+  --hill-1: oklch(from var(--theme) .79 calc(c * .75) h);          /* hills, light to dark */
+  --hill-2: oklch(from var(--theme) .63 calc(c * .9) h);
+  --hill-3: oklch(from var(--theme-dark) .42 c h);
+  --deep:   oklch(from var(--theme-dark) .29 calc(c * .75) h);      /* footer */
+
+  --on-dark:       #ffffff;                                         /* text on the dark surfaces */
+  --on-dark-2:     oklch(from var(--theme-dark) .9 calc(c * .3) h);
+  --on-dark-muted: oklch(from var(--theme-dark) .78 calc(c * .4) h);
+
+  --ink:    oklch(from var(--theme) .23 calc(c * .22) h);           /* text and outlines */
+  --ink-2:  oklch(from var(--theme) .4 calc(c * .22) h);
+  --muted:  oklch(from var(--theme) .49 calc(c * .2) h);
+  --line:   oklch(from var(--theme) .91 calc(c * .1) h);
+  --line-2: oklch(from var(--theme) .84 calc(c * .12) h);
+  --bg:     #ffffff;
+  --bg-alt: oklch(from var(--theme) .972 calc(c * .07) h);
+  --focus:  #1f6feb;
+
+  /* One colour per STEAM field; they don't change with the issue */
+  --field-s: #12a08a;
+  --field-t: #2f6bea;
+  --field-e: #ef6a32;
+  --field-a: #c93d90;
+  --field-m: #d09400;
+}
+
+/* Browsers from before 2024 don't calculate colours: they get the turquoise ones */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --brand: #0c6e69; --brand-strong: #08524f; --brand-soft: #e3f1ef;
+    --hill-1: #8fcfc3; --hill-2: #4f9f9a; --hill-3: #234f6a; --deep: #14303f;
+    --on-dark-2: #dbe6ec; --on-dark-muted: #a9bfcb;
+    --ink: #12201f; --ink-2: #3b4c4b; --muted: #566564;
+    --line: #dfe6e5; --line-2: #c9d4d3; --bg-alt: #f3f7f6;
+  }
+}
