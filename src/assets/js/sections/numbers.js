@@ -4,7 +4,7 @@ import { loadIssues, loadPartners, renderLive } from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { FIELDS, fieldLabel } from '../lib/taxonomy.js';
-import { newestFirst, numbersOf, partnerCount, picturesOf } from '../lib/journal.js';
+import { coverMark, newestFirst, numbersOf, partnerCount, picturesOf } from '../lib/journal.js';
 import { openLightbox } from '../lib/lightbox.js';
 import { siteUrl } from '../lib/paths.js';
 import { edit, isEditing, listItem } from '../lib/edit.js';
@@ -14,7 +14,7 @@ import { issueName } from './issues.js';
 const ROTATION = 3500;   // ms each picture is shown
 const MAX_ISSUES = 10;   // on one shelf
 const MAX_SHEETS = 16;   // in one stack
-const SHELF_HEIGHT = 152;   // px, the same as .book in home.css
+const STACK_HEIGHT = 152;   // px, the highest one with its cover
 
 const label = (id) => escapeHtml(t(`numbers.${id}`));
 const head = (id, total) => `<figcaption><h4${edit(`numbers.${id}`)}>${label(id)}</h4><strong class="chart__total" data-count="${total}">${total}</strong></figcaption>`;
@@ -64,8 +64,8 @@ function galleryChart(issues, { gallery }) {
 /** In the colour of the issue, which is taken from its cover (home.css shows only one spot of it). */
 const coverStyle = ({ cover }) => (cover ? `background-image: url("${siteUrl(cover)}")` : '');
 
-/** Pages: the issue as a book; how thick it is depends on `--value` (home.css). */
-const book = (issue, value) => `<span class="book" style="${escapeHtml(value ? coverStyle(issue) : '')}"></span>`;
+/** Pages: the issue as a book, with the mark from its cover on the spine; how thick it is depends on `--value` (home.css). */
+const book = (issue, value, { name, mark }) => `<span class="book" title="${escapeHtml(name)}" style="${escapeHtml(value ? coverStyle(issue) : '')}"><span class="book__title"><strong>STEAM fanzin</strong> ${mark}</span></span>`;
 
 /**
  * Copies: a stack of the printed issue seen from its corner, with the cover on top (drawn in home.css). One sheet
@@ -75,7 +75,7 @@ function stackOf(values) {
   const highest = Math.max(1, ...values.map((value) => value ?? 0));
   const copies = [10, 20, 25, 50, 100, 250, 500, 1000].find((size) => highest / size <= MAX_SHEETS) ?? highest / MAX_SHEETS;
   const cover = Math.min(62, 164 / values.length);           // about how high the cover on top is: fewer issues = wider stacks
-  const sheet = Math.min(10, Math.floor((SHELF_HEIGHT - cover) / Math.ceil(highest / copies)));   // whole pixels, so all of them are the same
+  const sheet = Math.min(10, Math.floor((STACK_HEIGHT - cover) / Math.ceil(highest / copies)));   // whole pixels, so all of them are the same
   return (issue, value) => (value ? `<span class="stack" style="${escapeHtml(`--sheet: ${sheet}px; --sheets: ${Math.max(1, Math.round(value / copies))}; ${coverStyle(issue)}`)}"><i class="stack__cover"></i><i class="stack__spines"></i><i class="stack__pages"></i></span>` : '');
 }
 
@@ -84,15 +84,15 @@ function stackOf(values) {
  * so there it has every issue, also without a number; visitors see the last ones that fit (`total` counts all).
  */
 function shelfChart(issues, { id, values, total }) {
-  const all = issues.map((issue, i) => ({ issue, name: issueName(issue), value: values[i] }));
+  const all = issues.map((issue, i) => ({ issue, name: issueName(issue), mark: coverMark(issues, i), value: values[i] }));
   const shown = isEditing() ? all : all.filter(({ value }) => value != null).slice(-MAX_ISSUES);
   const draw = id === 'pages' ? book : stackOf(shown.map(({ value }) => value));
   const short = (name) => (shown.length > 5 ? name.match(/\d+/)?.[0] ?? name : name);   // "Broj 12" → "12" once there are many
   return `
     <figure class="chart">
       ${head(id, total)}
-      <ol class="shelf shelf--${id}">${shown.map(({ issue, name, value }, i) => `
-        <li${value ? '' : ' class="is-empty"'} style="--i: ${i}; --value: ${value ?? 0}"><b${edit([issue, id])}>${value ?? ''}</b>${draw(issue, value)}<span class="shelf__name" title="${escapeHtml(name)}">${escapeHtml(short(name))}</span></li>`).join('')}
+      <ol class="shelf shelf--${id}">${shown.map(({ issue, name, mark, value }, i) => `
+        <li${value ? '' : ' class="is-empty"'} style="--i: ${i}; --value: ${value ?? 0}"><b${edit([issue, id])}>${value ?? ''}</b>${draw(issue, value, { name, mark })}${id === 'copies' ? `<span class="shelf__name" title="${escapeHtml(name)}">${escapeHtml(short(name))}</span>` : ''}</li>`).join('')}
       </ol>
     </figure>`;
 }

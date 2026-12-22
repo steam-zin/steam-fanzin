@@ -310,19 +310,24 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 
 /* Pages and copies: the issues on a shelf, in the colours of their covers. All of them always fit: the books keep
    their proportions, but get thinner, and the stacks share the width. */
-.shelf { --name: 1.75rem; position: relative; display: flex; align-items: end; margin: auto 0 0; padding: 0; list-style: none; text-align: center; }
-.shelf--pages::after { content: ""; position: absolute; inset: auto 0 var(--name); height: 2px; background: var(--ink); }
+.shelf { position: relative; display: flex; align-items: end; margin: auto 0 0; padding: 0; list-style: none; text-align: center; }
 .shelf li { min-width: 0; }
 .shelf b { display: block; margin: 0 -4px .35rem; font-weight: 700; line-height: 1.3; }
-.shelf__name { display: block; height: var(--name); margin-top: 2px; padding-top: .45rem; overflow: hidden; font-size: .95rem; line-height: 1.3rem; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.shelf__name { display: block; height: 1.75rem; margin-top: 2px; padding-top: .45rem; overflow: hidden; font-size: .95rem; line-height: 1.3rem; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
 .shelf:has(li:nth-child(6)) b { font-size: .8125rem; }
 .book, .stack i { background-color: var(--hill-1); background-position: 97% 60%; background-size: 4000% 4000%; }   /* one spot near the edge of the cover, so large that it is only its colour */
 
+.shelf--pages { padding-bottom: 2px; }                   /* for the line they stand on */
+.shelf--pages::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--ink); }
 .shelf--pages li { flex: 0 1 calc(var(--value) * .85px); min-width: 1.2rem; }
 .shelf--pages li + li { margin-left: -2px; }            /* two books share one line */
-.book { position: relative; display: grid; place-items: center; height: 152px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; overflow: hidden; }
+.book { position: relative; display: grid; place-items: center; height: 180px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; overflow: hidden; }
 .book::before { content: ""; position: absolute; inset: 11px 0; border: solid #fff; border-width: 3px 0; }
-.book::after { content: "STEAM fanzin"; content: "STEAM fanzin" / ""; writing-mode: vertical-rl; rotate: 180deg; font-size: .875rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; }
+.book__title { display: flex; flex-direction: column; align-items: center; gap: .3rem; writing-mode: vertical-rl; rotate: 180deg; font-size: .875rem; font-weight: 600; line-height: 1; white-space: nowrap; color: #fff; }
+.book__title strong { font-size: 1rem; font-weight: 700; }
+/* Thin books have both in one line, always equally high: the digits aren't equally wide */
+.shelf:has(li:nth-child(7)) .book__title { flex-direction: row; justify-content: space-between; height: 140px; font-size: 13px; }
+.shelf:has(li:nth-child(7)) .book__title strong { font-size: 14px; }
 
 /* A stack has three sides: the cover, the spines on the left and the edges of the pages on the right. --side is the
    width of the cover as it is seen from the corner; everything else follows from it (a cover is 1 : 1.415). */
@@ -340,7 +345,8 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 /* In the editor, an issue whose number isn't typed yet */
 .shelf .is-empty { flex: 0 0 5rem; }
 .is-empty .book { border-style: dashed; background: none; }
-.is-empty .book::before, .is-empty .book::after { content: none; }
+.is-empty .book::before { content: none; }
+.is-empty .book__title { color: var(--ink-2); }
 
 /* Partners: only the number, in the middle */
 .chart--single .chart__total { position: absolute; pointer-events: none; inset: 0; display: grid; place-items: center; margin: 0; font-size: clamp(9rem, 15vw, 12rem); }

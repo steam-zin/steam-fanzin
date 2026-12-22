@@ -13,6 +13,9 @@ export const personKey = (name) => String(name ?? '').split(',')[0].split(/\s+/)
 /** The pictures that can be shown: somebody can also be named without one. */
 export const picturesOf = (issue) => (issue.pictures ?? []).filter(({ image }) => image);
 
+/** "02/02", as on the cover: which issue it is / in which school year of the journal. */
+export const coverMark = (issues, i) => [i + 1, new Set(issues.slice(0, i + 1).map((issue) => issue.schoolYear)).size].map((number) => String(number).padStart(2, '0')).join('/');
+
 /**
  * All the numbers of the issues for "Brojke": { <id>: { id, values, total } }; values has one number per issue
  * (null = not entered).
