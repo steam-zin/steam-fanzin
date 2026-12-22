@@ -2,7 +2,7 @@
 // Everything that can be edited is there, and the editor (/editor/) writes the same files.
 // Used by the build (scripts/content.mjs), the editor and its preview.
 
-import { checkIssues, checkQuotes } from './journal.js';
+import { SCHOOL_YEAR, checkIssues, checkQuotes } from './journal.js';
 import { categoryId } from './news-file.js';
 import { checkTimeline } from './phases.js';
 
@@ -119,6 +119,14 @@ export function checkContent(files, fileExists = () => true) {
       if (!partner.name) say(`${where}: nedostaje naziv.`);
       else if (typeof partner.name !== 'string') say(`${where}: naziv se ne prevodi, upišite samo "name": "…".`);
       picture(say, where, partner.logo);
+      if (!Array.isArray(partner.years) || !partner.years.length) { say(`${where}: nedostaje školska godina.`, `${i}/years`); return; }
+      const seen = new Set();
+      partner.years.forEach(({ schoolYear, people = [] }, n) => {
+        if (!SCHOOL_YEAR.test(schoolYear ?? '')) say(`${where}: školska godina "${schoolYear ?? ''}" mora biti u obliku 2025./2026.`, `${i}/years/${n}`);
+        else if (seen.has(schoolYear)) say(`${where}: školska godina ${schoolYear} je upisana dvaput.`, `${i}/years/${n}`);
+        seen.add(schoolYear);
+        if (!Array.isArray(people) || people.some((person) => typeof person !== 'string' || !person.trim())) say(`${where}, ${schoolYear}: treba popis imena u uglatim zagradama [ ].`, `${i}/years/${n}`);
+      });
     });
   });
 
@@ -134,8 +142,7 @@ export function checkContent(files, fileExists = () => true) {
     });
   });
 
-  const partnerIds = (Array.isArray(files[CONTENT_FILES.partners]) ? files[CONTENT_FILES.partners] : []).map((partner) => partner.id);
-  check('issues', (issues, say) => checkIssues(list(issues, say), { partnerIds, fileExists, say }));
+  check('issues', (issues, say) => checkIssues(list(issues, say), { fileExists, say }));
   check('timeline', (timeline, say) => checkTimeline(list(timeline, say), say));
   check('quotes', (quotes, say) => checkQuotes(list(quotes, say), say));
   for (const name of ['issues', 'timeline']) {

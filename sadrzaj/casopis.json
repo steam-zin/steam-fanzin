@@ -33,17 +33,7 @@
       { "kind": "illustration", "image": "sadrzaj/datoteke/1-kocka.webp", "author": "Martina Likokur", "class": "2.O" },
       { "kind": "illustration", "image": "sadrzaj/datoteke/1-portret.webp", "author": "Anja Mršo", "class": "3.D" },
       { "kind": "photo", "author": "Marin Majić", "class": "3.E", "image": "sadrzaj/datoteke/slika.webp" }
-    ],
-    "partners": {
-      "pmf": ["prof. dr. sc. Aleksandra Čižmešija", "prof. dr. sc. Vjekoslav Kovač", "doc. dr. sc. Marko Horvat"],
-      "fer": [
-        "izv. prof. dr. sc. Dario Bojanjac",
-        "prof. dr. sc. Mario Cifrek",
-        "doc. dr. sc. Tomislav Jagušt",
-        "Matej Zubić, student",
-        "Božo Đerek, student"
-      ]
-    }
+    ]
   },
   {
     "id": "wb5hbg",
@@ -75,17 +65,6 @@
       { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-10.webp", "class": "1.E" },
       { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-11.webp", "class": "1.E" },
       { "kind": "photo", "author": "Gabriel Teo Kaurić", "image": "sadrzaj/datoteke/slika-12.webp", "class": "1.E" }
-    ],
-    "partners": {
-      "pmf": [
-        "prof. dr. sc. Aleksandra Čižmešija",
-        "prof. dr. sc. Filip Najman",
-        "doc. dr. sc. Igor Ciganović",
-        "doc. dr. sc. Vanja Wagner",
-        "Marko Husar, univ. mag. phys."
-      ],
-      "fer": ["izv. prof. dr. sc. Dario Bojanjac", "prof. dr. sc. Marin Vuković"],
-      "ffsz": ["prof. dr. sc. Ivana Hromatko"]
-    }
+    ]
   }
 ]

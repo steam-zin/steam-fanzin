@@ -63,6 +63,27 @@ function fillTexts(html, t, richText, escapeHtml) {
     .replace(/\sdata-i18n-([a-z-]+)="([\w.]+)"/g, (mark, attribute, key) => ` ${attribute}="${escapeHtml(t(key))}"${mark}`);
 }
 
+/**
+ * What a link to the page shows where it is shared (WhatsApp, Facebook…). Those read the page without running it,
+ * so this is written into every page here. The picture is the first screen's illustration with the logo.
+ */
+function shareTags(description) {
+  const tag = (property, content) => `<meta property="${property}" content="${content}">`;
+  return [
+    tag('og:type', 'website'),
+    tag('og:site_name', 'STEAM fanzin'),
+    tag('og:title', 'STEAM fanzin'),
+    tag('og:description', description),
+    tag('og:image', `${PUBLIC_ROOT}assets/img/dijeljenje.jpg`),
+    tag('og:image:type', 'image/jpeg'),
+    tag('og:image:width', '1200'),
+    tag('og:image:height', '630'),
+    tag('og:image:alt', 'STEAM fanzin'),
+    tag('og:locale', 'hr_HR'),
+    '<meta name="twitter:card" content="summary_large_image">',
+  ].join('\n  ');
+}
+
 /** @returns the page as HTML. `news` and `site`: see collectNews(). */
 export async function renderPage(page, { news, site }) {
   let html = await readFile(path.join(SRC, page), 'utf8');
@@ -71,7 +92,8 @@ export async function renderPage(page, { news, site }) {
     load('components/site-header.js'), load('components/site-footer.js'), load('lib/data.js'), load('lib/paths.js'), load('lib/i18n.js'), load('lib/format.js'),
   ]);
   setTexts(site.texts);
-  html = fillTexts(html, t, richText, escapeHtml);
+  html = fillTexts(html, t, richText, escapeHtml)
+    .replace(/<meta name="description" content="([^"]*)"[^>]*>/, (meta, description) => `${meta}\n  ${shareTags(description)}`);
 
   const latest = sortByDate(news);
   const { issues, timeline, quotes, partners, goals } = site;
@@ -91,9 +113,9 @@ export async function renderPage(page, { news, site }) {
     html = fill(html, 'data-issues', issuesHtml(issues));
     html = fill(html, 'data-activities', activitiesHtml(timeline, null, latest));
     html = fill(html, 'data-latest-news', latestNewsHtml(latest));
-    html = fill(html, 'data-numbers', numbersHtml(issues));
+    html = fill(html, 'data-numbers', numbersHtml(issues, partners));
     html = fill(html, 'data-quotes', quotesHtml(quotes));
-    html = fill(html, 'data-partners', partnersHtml(partners, issues));
+    html = fill(html, 'data-partners', partnersHtml(partners));
   }
 
   if (page === 'about.html') {
@@ -125,7 +147,6 @@ export async function renderPage(page, { news, site }) {
   const preloads = [...await modules()].map((file) => `<link rel="modulepreload" href="assets/js/${file}">`).join('\n  ');
   return html
     .replaceAll(SITE_ROOT.href, '')                          // file:///…/src/ → addresses relative to the page
-    .replace('<meta property="og:image" content="', `$&${PUBLIC_ROOT}`)
     .replace('</head>', `  ${HEAD_SCRIPT}\n  ${preloads}\n</head>`)
     .replace('</body>', `${Object.entries(json).map(([name, data]) => jsonTag(name, data)).join('\n')}\n</body>`);
 }

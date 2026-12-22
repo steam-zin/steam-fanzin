@@ -521,22 +521,37 @@
   color: #fff;
 }
 .lightbox::backdrop { background: transparent; }
-.lightbox[open] { display: grid; place-items: center; }
-.lightbox img { max-width: min(92vw, 1400px); max-height: 84vh; object-fit: contain; border-radius: 4px; }
+/* The arrows are beside the picture and never on it, so they are seen on a light picture too; on a phone
+   they are under it, with the caption between them. The closing button is above the right arrow. */
+.lightbox[open] {
+  display: grid;
+  grid-template: "prev picture next" minmax(0, 1fr) ". count ." auto / 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: .75rem 1rem;
+  height: 100dvh;
+  padding: 1rem;
+}
+.lightbox img { grid-area: picture; justify-self: center; max-width: min(100%, 1400px); max-height: 100%; object-fit: contain; border-radius: 4px; }
 .lightbox__btn {
-  position: fixed;
   display: grid; place-items: center;
   width: 48px; height: 48px;
   padding: 0;
   border: 2px solid #fff; border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--ink);
   color: #fff;
 }
-.lightbox__btn:hover { background: #fff; color: var(--ink); }
-.lightbox__btn--close { top: 1rem; right: 1rem; }
-.lightbox__btn--prev { left: 1rem; top: 50%; translate: 0 -50%; }
-.lightbox__btn--next { right: 1rem; top: 50%; translate: 0 -50%; }
-.lightbox__count { position: fixed; bottom: 1.25rem; left: 50%; translate: -50% 0; font-size: .9rem; opacity: .8; }
+@media (hover: hover) { .lightbox__btn:hover { background: #fff; color: var(--ink); } }
+.lightbox__btn--close { position: fixed; top: 1rem; right: 1rem; }
+.lightbox__btn--prev { grid-area: prev; }
+.lightbox__btn--next { grid-area: next; }
+.lightbox__count { grid-area: count; margin: 0; text-align: center; font-size: .9rem; line-height: 1.4; opacity: .8; }
+@media (max-width: 600px) {
+  .lightbox[open] {
+    grid-template: "picture picture picture" minmax(0, 1fr) "prev count next" auto / 48px minmax(0, 1fr) 48px;
+    padding: 5rem .75rem max(1rem, env(safe-area-inset-bottom));
+  }
+  .lightbox__btn--close { top: .75rem; right: .75rem; }
+}
 
 
 /* ---------- Footer ---------- */

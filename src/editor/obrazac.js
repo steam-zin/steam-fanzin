@@ -4,7 +4,8 @@
 // Every field writes straight into the content it was made for and calls `form.changed()`.
 // Adding, removing and moving items redraws the card (`form.redraw()`).
 
-import { CATEGORY_COLORS, MAGAZINE_CATEGORY, categoryId, isCategory } from '../assets/js/lib/news-file.js';
+import { SCHOOL_YEAR } from '../assets/js/lib/journal.js';
+import { CATEGORY_COLORS, MAGAZINE_CATEGORY, categoryId, isCategory, thisSchoolYear } from '../assets/js/lib/news-file.js';
 import { allPhases, entryName } from '../assets/js/lib/phases.js';
 import { $, $$, sign } from './common.js';
 import { locale, tr } from './jezik.js';
@@ -105,6 +106,15 @@ const monthNames = () => Array.from({ length: 12 }, (_, i) => new Date(2026, i, 
 
 /** One per line → a list without the empty ones. */
 const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
+
+/** "2026./2027.", "2025./2026."…: every school year from the first one that the content knows to this one. */
+function schoolYears(form) {
+  const known = [...form.issues(), ...form.timeline(), ...form.partners().flatMap((partner) => partner.years ?? [])]
+    .map(({ schoolYear }) => schoolYear).filter((year) => SCHOOL_YEAR.test(year ?? ''));
+  const starts = [...known, thisSchoolYear()].map((year) => Number(year.slice(0, 4)));
+  const [first, last] = [Math.min(...starts), Math.max(...starts)];
+  return Array.from({ length: last - first + 1 }, (_, i) => `${last - i}./${last - i + 1}.`);
+}
 
 /**
  * Under the name of a category while it is typed, on its chip on the page or in the card of a news: the name in the
@@ -387,29 +397,24 @@ const FIELDS = {
         field.addEmpty && h('button', { type: 'button', class: 'btn btn--small btn--add', onclick: addOne }, `＋ ${field.addEmpty}`)));
   },
 
-  /** The people of one faculty: a box for every issue, one person per line. Without any issue they are written with the partner. */
-  people(field, partner, form) {
-    const alone = !form.issues().length || partner.people ? [h('textarea', {
-      rows: 3, value: (partner.people ?? []).join('\n'), placeholder: tr('dr. sc. Ime Prezime'), 'aria-label': field.label,
-      oninput: (event) => { const people = toLines(event.target.value); write(partner, 'people', people.length ? people : '', true); form.changed(); },
-    })] : [];
-    return group(field, h('div', { class: 'people' }, alone, form.issues().map((issue) => {
-      const name = [form.inLanguage(issue.title) || tr('Novi broj'), issue.schoolYear].filter(Boolean).join(', ');
-      const names = issue.partners?.[partner.id];
-      const save = (value) => {
-        const next = { ...issue.partners, [partner.id]: value };
-        // Keeps the order of partneri.json
-        const entries = form.partners().filter(({ id }) => next[id]).map(({ id }) => [id, next[id]]);
-        write(issue, 'partners', entries.length ? Object.fromEntries(entries) : '', true);
+  /** The school years of a partner, the newest first: a box for every one, with the people of that year one per line. */
+  years(field, partner, form) {
+    return group(field, h('div', { class: 'people' }, schoolYears(form).map((schoolYear) => {
+      const names = partner.years?.find((year) => year.schoolYear === schoolYear)?.people;
+      const save = (isOn) => {
+        const people = toLines(area.value);
+        const others = (partner.years ?? []).filter((year) => year.schoolYear !== schoolYear);
+        partner.years = [...others, ...(isOn ? [people.length ? { schoolYear, people } : { schoolYear }] : [])].sort((a, b) => a.schoolYear.localeCompare(b.schoolYear));
         form.changed();
       };
       const area = h('textarea', {
-        rows: Math.max(2, (names?.length ?? 0) + 1), value: names?.join('\n') ?? '', placeholder: tr('dr. sc. Ime Prezime'), 'aria-label': `${tr('Ljudi')}, ${name}`,
-        oninput: () => save(toLines(area.value)),
+        rows: Math.max(2, (names?.length ?? 0) + 1), value: names?.join('\n') ?? '', placeholder: tr('dr. sc. Ime Prezime'), 'aria-label': `${tr('Osobe')}, ${schoolYear}`,
+        oninput: () => save(true),
       });
-      const box = h('input', { type: 'checkbox', checked: !!names, onchange: () => { area.hidden = !box.checked; save(box.checked ? toLines(area.value) : null); if (box.checked) area.focus(); } });
-      area.hidden = !names;
-      return h('div', {}, h('label', { class: 'check' }, box, name), area);
+      const isOn = partner.years?.some((year) => year.schoolYear === schoolYear);
+      const box = h('input', { type: 'checkbox', checked: isOn, onchange: () => { area.hidden = !box.checked; save(box.checked); if (box.checked) area.focus(); } });
+      area.hidden = !isOn;
+      return h('div', {}, h('label', { class: 'check' }, box, schoolYear), area);
     })));
   },
 

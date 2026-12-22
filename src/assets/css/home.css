@@ -328,22 +328,49 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 .drawings__author { grid-area: author; align-self: end; display: grid; gap: .15rem; margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
 .drawings__author span { font-size: .875rem; color: var(--muted); }
 
-/* Bars: the newest issue in the main colour, the earlier ones lighter */
-.bars { display: grid; gap: .95rem; margin: auto 0 0; padding: 0; list-style: none; }
-.bars__name { display: block; margin-bottom: .3rem; font-size: .95rem; line-height: 1.3; color: var(--ink-2); }
-.bars__row { display: flex; align-items: center; gap: .6rem; }
-.bars i { flex: 0 1 calc((100% - 3.5rem) * var(--size)); height: 22px; border-radius: 0 5px 5px 0; background: var(--brand); transform-origin: left; }
-.bars .is-past i { background: var(--hill-1); }
-.bars b { font-weight: 700; }
+/* Pages and copies: the issues on a shelf, in the colours of their covers. All of them always fit: the books keep
+   their proportions, but get thinner, and the stacks share the width. */
+.shelf { --name: 1.75rem; position: relative; display: flex; align-items: end; margin: auto 0 0; padding: 0; list-style: none; text-align: center; }
+.shelf--pages::after { content: ""; position: absolute; inset: auto 0 var(--name); height: 2px; background: var(--ink); }
+.shelf li { min-width: 0; }
+.shelf b { display: block; margin: 0 -4px .35rem; font-weight: 700; line-height: 1.3; }
+.shelf__name { display: block; height: var(--name); margin-top: 2px; padding-top: .45rem; overflow: hidden; font-size: .95rem; line-height: 1.3rem; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.shelf:has(li:nth-child(6)) b { font-size: .8125rem; }
+.book, .stack i { background-color: var(--hill-1); background-position: 97% 60%; background-size: 4000% 4000%; }   /* one spot near the edge of the cover, so large that it is only its colour */
+
+.shelf--pages li { flex: 0 1 calc(var(--value) * .85px); min-width: 1.2rem; }
+.shelf--pages li + li { margin-left: -2px; }            /* two books share one line */
+.book { position: relative; display: grid; place-items: center; height: 152px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; overflow: hidden; }
+.book::before { content: ""; position: absolute; inset: 11px 0; border: solid #fff; border-width: 3px 0; }
+.book::after { content: "STEAM fanzin"; content: "STEAM fanzin" / ""; writing-mode: vertical-rl; rotate: 180deg; font-size: .875rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; }
+
+/* A stack has three sides: the cover, the spines on the left and the edges of the pages on the right. --side is the
+   width of the cover as it is seen from the corner; everything else follows from it (a cover is 1 : 1.415). */
+.shelf--copies { gap: clamp(.25rem, 1vw, .75rem); }
+.shelf--copies li { flex: 1 1 0; container-type: inline-size; }
+.stack { --side: calc(min(100cqw, 124px) / 2.415); --long: calc(var(--side) * 1.415); --height: calc(var(--sheet) * var(--sheets)); position: relative; display: block; width: calc(var(--side) * 2.415); height: calc(var(--side) * 1.2075 + var(--height)); margin-inline: auto; background-size: 0 0; }
+.stack i { position: absolute; left: 0; top: calc(var(--side) / 2); width: var(--long); height: var(--height); transform-origin: 0 0; background-image: inherit; border: 2px solid var(--ink); }
+.stack .stack__cover { width: var(--side); height: var(--long); transform: matrix(1, -.5, 1, .5, 0, 0); background-position: center; background-size: 100% 100%; }
+.stack .stack__spines { z-index: 1; transform: skewY(26.565deg); border-top: 0; }      /* the pages go 1px under it, so there is no gap */
+.stack .stack__pages { left: calc(var(--long) - 1px); top: calc(var(--side) * 1.2075 + .5px); width: calc(var(--side) + 1px); transform: skewY(-26.565deg); border-top: 0; border-left: 0; }
+.stack i:not(.stack__cover)::after { content: ""; position: absolute; inset: 0; }
+.stack__spines::after { background: repeating-linear-gradient(transparent 0 calc(var(--sheet) - 1px), #fff 0 var(--sheet)), rgb(0 0 0 / .13); }
+.stack__pages::after { background: repeating-linear-gradient(#fff 0 calc(var(--sheet) - 2px), transparent 0 var(--sheet)); }
+
+/* In the editor, an issue whose number isn't typed yet */
+.shelf .is-empty { flex: 0 0 5rem; }
+.is-empty .book { border-style: dashed; background: none; }
+.is-empty .book::before, .is-empty .book::after { content: none; }
+
+/* Partners: only the number, in the middle */
+.chart--single .chart__total { position: absolute; pointer-events: none; inset: 0; display: grid; place-items: center; margin: 0; font-size: clamp(9rem, 15vw, 12rem); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bars i { transition: transform .7s var(--ease); }
-  .pile li { transition: transform .45s var(--ease) calc(var(--i) * 70ms), opacity .3s calc(var(--i) * 70ms); }
+  :is(.pile, .shelf) li { transition: transform .45s var(--ease) calc(var(--i) * 70ms), opacity .3s calc(var(--i) * 70ms); }
 }
-.is-waiting .bars i { transform: scaleX(0); }
-.is-waiting .pile li { transform: translateY(-24px); opacity: 0; }
+.is-waiting :is(.pile, .shelf) li { transform: translateY(-24px); opacity: 0; }
 
-@media (max-width: 960px) { .chart--papers, .chart--papers + .chart { grid-column: 1 / -1; } }
+@media (max-width: 960px) { .chart { grid-column: span 6; } .chart--papers, .chart--papers + .chart, .chart--single { grid-column: 1 / -1; } .chart--single { min-height: 16rem; } }
 @media (max-width: 720px) { .chart { grid-column: 1 / -1; } .chart figcaption { margin-bottom: 1.15rem; } }
 @media (max-width: 560px) { .pile__label { display: none; } }
 
@@ -361,6 +388,9 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 
 
 /* ---------- 06 Partners ---------- */
+
+[data-partners] > .year-tabs { margin-top: clamp(1.5rem, 3vw, 2rem); }
+.year-tabs + .partners { margin-top: 2rem; }
 
 .partners {
   display: grid;
@@ -403,5 +433,42 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 @media (max-width: 560px) { .partner { height: 112px; padding: .75rem; } .partner img { max-height: 76px; } .partner--wide img { max-height: 44px; } .partner__more { width: 28px; height: 28px; } }
 
 .partner-card ul { margin: 0; padding: 0; list-style: none; }
-.partner-card li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--line); line-height: 1.4; font-weight: 600; }
-.partner-card__issue { flex: none; font-size: .875rem; font-weight: 500; color: var(--muted); }
+.partner-card li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--line); line-height: 1.4; font-weight: 600; }
+/* In how many school years the person was there; pointed at (or tapped), the number shows them one under the other */
+.partner-card__count {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 .4rem;
+  border: 2px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: default;
+}
+.partner-card__count:hover { border-color: var(--ink); }
+.partner-card__count:focus:not(:focus-visible) { outline: none; }
+.partner-card__years {
+  position: absolute;
+  right: -2px; bottom: calc(100% + 6px);
+  z-index: 1;
+  display: grid;
+  width: max-content;
+  padding: .4rem .65rem;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 .25rem;
+  transition: opacity .15s, translate .15s;
+}
+.partner-card__years.is-below { top: calc(100% + 6px); bottom: auto; translate: 0 -.25rem; }
+.partner-card__count:is(:hover, :focus) .partner-card__years { opacity: 1; translate: 0 0; }

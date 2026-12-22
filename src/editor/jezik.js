@@ -39,7 +39,7 @@ export const ENGLISH = {
 
   // The list of changes, and the end
   'Vijest „{name}”': 'Article “{name}”', 'bez naslova': 'untitled', ' „{name}”': ' “{name}”', 'prazno': 'empty', 'novo': 'new', 'briše se': 'to be deleted', 'Vijest': 'Article', 'Nema izmjena.': 'No changes.',
-  'Promijenjen je redoslijed.': 'The order has changed.', 'Pokaži na stranici': 'Show on the page', 'Odbaci': 'Discard', 'Uzmi objavljeno': 'Take the published one', 'Zadrži moje': 'Keep mine',
+  '„{name}” je sada na {to}. mjestu (prije na {from}.)': '“{name}” is now in place {to} (before: {from})', 'Sada je na {to}. mjestu (prije na {from}.)': 'Now in place {to} (before: {from})', 'Pokaži na stranici': 'Show on the page', 'Odbaci': 'Discard', 'Uzmi objavljeno': 'Take the published one', 'Zadrži moje': 'Keep mine',
   'Isto je u međuvremenu promijenjeno i na stranici.': 'The same was changed on the site in the meantime.', 'Promijenjeno je samo oblikovanje.': 'Only the formatting has changed.',
   'Još nedostaje': 'Still missing', 'nedostaje {what}': '{what} is missing', 'prazan tekst': 'empty text',
   'U mapi „Preuzimanja” je datoteka {name}. Pošaljite je osobi koja održava stranicu: izmjene će se vidjeti kad ih objavi.': 'The file {name} is in your Downloads folder. Send it to the person who maintains the site: the changes will be visible once they are published.',
@@ -67,7 +67,7 @@ export const ENGLISH = {
 
   // Goals, partners, contact, colours
   'Ciljevi': 'Goals', 'Cilj': 'Goal', 'Dodaj cilj': 'Add goal', 'Naslov': 'Title', 'Tekst': 'Text', 'Sličica': 'Picture',
-  'Partneri': 'Partners', 'Partner': 'Partner', 'Dodaj partnera': 'Add partner', 'Naziv': 'Name', 'Logotip': 'Logo', 'Ljudi': 'People', 'Svaka osoba u svoj red.': 'Each person on a separate line.', 'dr. sc. Ime Prezime': 'dr. sc. Name Surname',
+  'Partneri': 'Partners', 'Partner': 'Partner', 'Dodaj partnera': 'Add partner', 'Naziv': 'Name', 'Logotip': 'Logo', 'Svaka osoba u svoj red.': 'Each person on a separate line.', 'dr. sc. Ime Prezime': 'dr. sc. Name Surname',
   'Boje i kontakt': 'Colours and contact', 'Glavna boja': 'Main colour', 'Gumbi, poveznice, grafovi i svijetla brda.': 'Buttons, links, charts and light hills.', 'Tamna boja': 'Dark colour', 'Podnožje i tamna brda.': 'Footer and dark hills.',
   'Tirkizna': 'Turquoise', 'Ružičasta': 'Pink', 'oznaka': 'code',
   'Kontakt': 'Contact', 'E-mail adrese': 'E-mail addresses', 'Svaka u svoj red.': 'Each on a separate line.', 'Naziv škole': 'Name of the school', 'Adresa': 'Address', 'Mrežna stranica': 'Website',
@@ -108,7 +108,7 @@ export const pageWords = () => (language === 'en' ? ENGLISH : {});
 const THINGS = {
   cilj: 'goal', odjeljak: 'section', partner: 'partner', rad: 'paper', ilustracija: 'illustration', osoba: 'person', citat: 'quote', faza: 'phase', kategorija: 'category', broj: 'issue', tijek: 'timeline', 'društvena mreža': 'social network',
   naslov: 'the title', naziv: 'the name', slika: 'the image', fotografija: 'the photo', tekst: 'the text', 'sadržaj kartica': 'the content of the cards', 'sadržaj koraka': 'the content of the steps',
-  osobe: 'people', 'ime osobe': 'the name of the person', brojke: 'numbers', 'broj (podatak)': 'the number', fotografije: 'photos', 'hrvatski naziv': 'the Croatian name', 'engleski naziv': 'the English name', 'ime autora': 'the name of the author', ime: 'the name',
+  osobe: 'people', 'ime osobe': 'the name of the person', brojke: 'numbers', 'broj (podatak)': 'the number', 'školska godina': 'the school year', fotografije: 'photos', 'hrvatski naziv': 'the Croatian name', 'engleski naziv': 'the English name', 'ime autora': 'the name of the author', ime: 'the name',
   naslovnica: 'the cover', 'poveznica za čitanje': 'the link for reading', 'broj stranica': 'the number of pages', naklada: 'the print run',
 };
 const where = (text) => (text.match(/(?:[^",:]|"[^"]*"(?![^,:]))+/g) ?? [text]).map((part) => part.trim()).map((part) => {

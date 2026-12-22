@@ -1,5 +1,5 @@
-// The issues of the journal (sadrzaj/casopis.json), from the first one; everything that can be
-// computed from them is here. An issue and its timeline (phases.js) don't depend on each other.
+// The issues of the journal (sadrzaj/casopis.json), from the first one, and the partners of the project;
+// everything that can be computed from them is here. An issue and its timeline (phases.js) don't depend on each other.
 
 export const STEAM = ['S', 'T', 'E', 'A', 'M'];
 export const PICTURE_KINDS = ['illustration', 'photo'];
@@ -7,50 +7,65 @@ export const PICTURE_KINDS = ['illustration', 'photo'];
 /** The lists in the files start with the oldest one, and the pages with the newest. */
 export const newestFirst = (list) => [...list].reverse();
 
-/** The same person in more issues: without titles ("prof. dr. sc.", ", dipl. ing.") and extra spaces. */
+/** The same person in more issues or school years: without titles ("prof. dr. sc.", ", dipl. ing.") and extra spaces. */
 export const personKey = (name) => String(name ?? '').split(',')[0].split(/\s+/).filter((word) => word && !word.endsWith('.')).join(' ').toLowerCase();
 
 /** The pictures that can be shown: somebody can also be named without one. */
 export const picturesOf = (issue) => (issue.pictures ?? []).filter(({ image }) => image);
 
 /**
- * All the numbers for "Brojke": { <id>: { id, values, total } }; values has one number per issue
- * (null = not entered). A faculty that comes back is counted once.
+ * All the numbers of the issues for "Brojke": { <id>: { id, values, total } }; values has one number per issue
+ * (null = not entered).
  */
 export function numbersOf(issues) {
   const row = (id, value) => {
     const values = issues.map((issue) => value(issue) || null);
     return { id, values, total: values.reduce((sum, number) => sum + (number ?? 0), 0) };
   };
-  const partnerIds = (issue) => Object.keys(issue.partners ?? {});
   return {
     papers: row('papers', (issue) => issue.articles.length),
     gallery: row('gallery', (issue) => picturesOf(issue).length),
     pages: row('pages', (issue) => issue.pages),
     copies: row('copies', (issue) => issue.copies),
-    partners: { ...row('partners', (issue) => partnerIds(issue).length), total: new Set(issues.flatMap(partnerIds)).size },
   };
 }
 
-/** Partners with their people: { …partner, since, people: [{ name, issues }] }; the newest title of a person wins. */
-export function partnersOf(partners, issues) {
-  return partners.map((partner) => {
+// ---------- Partners (sadrzaj/partneri.json) -----------------------------------------------
+// A partner is a partner of the project in some school years, with the journal or without it:
+//   { id, name, logo, wide, years: [{ schoolYear: '2025./2026.', people: ['prof. dr. sc. …'] }] }
+
+export const SCHOOL_YEAR = /^\d{4}\.\/\d{4}\.$/;
+
+const yearsOf = (partner) => (partner.years ?? []).map(({ schoolYear }) => schoolYear);
+
+/** The school years in which the project had partners, the newest first. */
+export const partnerYears = (partners) => [...new Set(partners.flatMap(yearsOf))].sort().reverse();
+
+/** "Partneri" in "Brojke": everyone who was a partner in any school year, counted once. */
+export const partnerCount = (partners) => partners.filter((partner) => yearsOf(partner).length).length;
+
+/** "prof. dr. sc. Ana Horvat" → "horvat ana": people are put in order by their surname. */
+const surnameFirst = (name) => { const words = personKey(name).split(' '); return [words.at(-1), ...words.slice(0, -1)].join(' '); };
+
+/**
+ * The partners of one school year, or all of them (`schoolYear` null), each with its people of every year:
+ * { …partner, since, people: [{ name, years }] }. Who was there in more years comes first, the others by surname;
+ * the same person is there once, as written the last time.
+ */
+export function partnersIn(partners, schoolYear) {
+  return partners.filter((partner) => schoolYear === null || yearsOf(partner).includes(schoolYear)).map((partner) => {
+    const years = [...(partner.years ?? [])].sort((a, b) => a.schoolYear.localeCompare(b.schoolYear));
     const people = new Map();
-    const add = (name, issue) => {
-      const key = personKey(name);
-      if (!people.has(key)) people.set(key, { name, issues: [] });
-      if (issue) people.get(key).issues.unshift(issue);
-    };
-    for (const name of partner.people ?? []) add(name);                // not in any issue yet
-    const own = issues.filter((issue) => partner.id in (issue.partners ?? {}));
-    for (const issue of newestFirst(own)) for (const name of issue.partners[partner.id]) add(name, issue);
-    const first = ({ issues: list }) => issues.indexOf(list[0]);
-    return { ...partner, since: own[0]?.schoolYear, people: [...people.values()].sort((a, b) => b.issues.length - a.issues.length || first(a) - first(b)) };
+    for (const { schoolYear: year, people: names = [] } of years) {
+      for (const name of names) people.set(personKey(name), { name, years: [...(people.get(personKey(name))?.years ?? []), year] });
+    }
+    const order = (a, b) => b.years.length - a.years.length || surnameFirst(a.name).localeCompare(surnameFirst(b.name), 'hr');
+    return { ...partner, since: years[0]?.schoolYear, people: [...people.values()].sort(order) };
   });
 }
 
 /** Mistakes in the issues, in plain words for the person who edits them. `say(message, place)`: place = where in the file. */
-export function checkIssues(issues, { partnerIds, fileExists, say }) {
+export function checkIssues(issues, { fileExists, say }) {
   issues.forEach((issue, i) => {
     const name = issue.title?.hr?.trim();
     const where = name ? `broj "${name}"` : `${i + 1}. broj`;
@@ -75,10 +90,6 @@ export function checkIssues(issues, { partnerIds, fileExists, say }) {
       if (!PICTURE_KINDS.includes(picture.kind)) say(`${at}: vrsta ("kind") mora biti ${PICTURE_KINDS.join(' ili ')}.`, `${i}/pictures/${n}/kind`);
       if (picture.image && !fileExists(picture.image)) say(`${at}: datoteka ${picture.image} ne postoji.`, `${i}/pictures/${n}/image`);
     });
-    for (const [id, people] of Object.entries(issue.partners ?? {})) {
-      if (!partnerIds.includes(id)) say(`${where}: partner "${id}" ne postoji u datoteci partneri.json.`);
-      if (!Array.isArray(people) || people.some((person) => typeof person !== 'string' || !person.trim())) say(`${where}, partner "${id}": treba popis imena u uglatim zagradama [ ].`);
-    }
   });
 }
 

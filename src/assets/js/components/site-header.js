@@ -36,10 +36,11 @@ export const brandText = () => `
 export const brandLogo = (place = 'zaglavlje') => `<img class="brand__logo" src="${siteUrl(`assets/img/logo-${place}.svg`)}" alt="Ruđerov prozor u budućnost" lang="hr" width="52" height="48" decoding="sync">`;
 
 function navLink(item, page) {
-  // Section links point back to the home page from sub-pages (the footer #kontakt exists everywhere)
+  // Section links point back to the home page from sub-pages (the footer #kontakt exists everywhere).
+  // The home page is "./", so the address stays steamfanzin.com, without index.html.
   const target = (page === 'home' && item.onHome) || item.href;
   const href = target.startsWith('#') && page !== 'home' && target !== '#kontakt'
-    ? `index.html${target}`
+    ? `./${target}`
     : target;
   const current = item.page === page ? ' aria-current="page"' : '';
   return `<a href="${href}"${current}><span data-i18n="${item.key}">${escapeHtml(t(item.key))}</span></a>`;
@@ -57,7 +58,7 @@ export function headerHtml(page) {
                     aria-label="${escapeHtml(t('qr.title'))}" data-i18n-aria-label="qr.title" title="${escapeHtml(t('qr.title'))}" data-i18n-title="qr.title">
               ${brandLogo()}
             </button>
-            <a class="brand__home" href="index.html">${brandText()}</a>
+            <a class="brand__home" href="./">${brandText()}</a>
           </div>
 
           <nav class="site-nav" id="site-nav" aria-label="${escapeHtml(t('nav.label'))}" data-i18n-aria-label="nav.label">

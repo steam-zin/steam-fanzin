@@ -15,7 +15,7 @@ const isPair = (value) => isObject(value) && 'hr' in value;
 const isEmpty = (value) => value == null || value === '' || value === false || (Array.isArray(value) && !value.length) || (isPair(value) && !value.hr && !value.en);
 const INTERNAL = ['id', 'was', 'wide', 'demo'];        // follow from other fields
 
-/** → [{ kind: 'changed' | 'added' | 'removed' | 'moved', place, lang, before, after }] */
+/** → [{ kind: 'changed' | 'added' | 'removed' | 'moved', place, lang, before, after }]; 'moved' also has `moved` and `sizes` (listDifferences). */
 export function differences(before, after, place) {
   if (same(before, after) || (isEmpty(before) && isEmpty(after))) return [];
   if (isPair(before) || isPair(after)) {
@@ -53,6 +53,22 @@ function matches(before, after) {
   return from;
 }
 
+/**
+ * The positions of the most items that are still in the same order; the others were moved. Of two that changed
+ * places, the one that is now in front is the one that was moved.
+ */
+function stayed(list) {
+  const longest = list.map(() => 1);
+  const previous = list.map(() => -1);
+  const better = (m, n) => longest[m] + 1 > longest[n] || (longest[m] + 1 === longest[n] && list[m] < list[previous[n]]);
+  list.forEach((value, n) => { for (let m = 0; m < n; m++) if (list[m] < value && better(m, n)) { longest[n] = longest[m] + 1; previous[n] = m; } });
+  const ends = [...list.keys()].filter((n) => longest[n] === Math.max(...longest));
+  const kept = new Set();
+  for (let n = ends.sort((a, b) => list[a] - list[b])[0] ?? -1; n >= 0; n = previous[n]) kept.add(n);
+  return kept;
+}
+
+/** 'moved': { moved: [{ item, from, to }] (indexes before and after), sizes: [before, after] } */
 function listDifferences(before, after, place) {
   const from = matches(before, after);
   const gone = [...before.keys()].filter((i) => ![...from.values()].includes(i));
@@ -60,8 +76,10 @@ function listDifferences(before, after, place) {
     ? isObject(item) ? differences(before[from.get(j)], item, `${place}/${j}`) : same(before[from.get(j)], item) ? [] : [{ kind: 'changed', place: `${place}/${j}`, before: before[from.get(j)], after: item }]
     : [{ kind: 'added', place: `${place}/${j}`, after: item }]));
   for (const i of gone) found.push({ kind: 'removed', place, before: before[i] });
-  const order = [...from].sort(([a], [b]) => a - b).map(([, i]) => i);
-  if (order.some((i, n) => n && i < order[n - 1])) found.push({ kind: 'moved', place });
+  const order = [...from].sort(([a], [b]) => a - b);          // [index after, index before]
+  const kept = stayed(order.map(([, i]) => i));
+  const moved = order.filter((_, n) => !kept.has(n)).map(([j, i]) => ({ item: after[j], from: i, to: j }));
+  if (moved.length) found.push({ kind: 'moved', place, moved, sizes: [before.length, after.length] });
   return found;
 }
 

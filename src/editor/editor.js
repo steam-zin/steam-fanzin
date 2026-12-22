@@ -8,8 +8,8 @@
 // are over then: the real page opens, and the file stays in "Povijest izmjena" until it is removed.
 
 import { CONTENT_FILES, UPLOADS_FOLDER, checkContent, checkSections, isContentFile, prettyJson, siteData } from '../assets/js/lib/content.js';
-import { CATEGORY_COLORS, MAGAZINE_CATEGORY, REMOVED_NEWS, automaticColor, categoryId, categoryKey, isCategory, isRemovedNews, slugify } from '../assets/js/lib/news-file.js';
-import { newestFirst } from '../assets/js/lib/journal.js';
+import { CATEGORY_COLORS, MAGAZINE_CATEGORY, REMOVED_NEWS, automaticColor, categoryId, categoryKey, isCategory, isRemovedNews, slugify, thisSchoolYear } from '../assets/js/lib/news-file.js';
+import { newestFirst, personKey } from '../assets/js/lib/journal.js';
 import { getLanguage } from '../assets/js/lib/i18n.js';
 import { allPhases, matchPhase } from '../assets/js/lib/phases.js';
 import { renderInline, renderMarkdown } from '../assets/js/lib/markdown.js';
@@ -69,7 +69,7 @@ const isChanged = (file) => keyOf(file, files[file]) !== keyOf(file, published[f
 const isRemoved = (file) => file in published && !files[file];
 const changedFiles = () => [...Object.keys(files), ...Object.keys(published).filter(isRemoved)].filter(isChanged);
 /** Has it changed only because something it is tied to has another name here, or was removed? */
-const isFollowing = (file) => (isNewsFile(file) || file === CONTENT_FILES.issues) && !!files[file] && !!published[file]
+const isFollowing = (file) => isNewsFile(file) && !!files[file] && !!published[file]
   && keyOf(file, files[file]) === keyOf(file, asNow(file, published[file]));
 /** What is counted and listed; everything that has changed is in the file at the end. */
 const ownChanges = () => changedFiles().filter((file) => !isFollowing(file));
@@ -135,7 +135,7 @@ function shownItem(place) {
 const isPartners = (place) => place.split('/')[0] === CONTENT_FILES.partners;
 
 const temporaryId = /^novi\d*$/;
-/** A new partner gets its short name ("fsb") from its name, once it is written; the issues use it for the people. */
+/** A new partner gets its short name ("fsb") from its name, once it is written. */
 function namePartners() {
   const partners = files[CONTENT_FILES.partners];
   for (const partner of partners) {
@@ -144,9 +144,6 @@ function namePartners() {
     const base = words.length > 1 ? words.map((word) => word[0]).join('') : words[0] ?? 'partner';
     let id = base;
     for (let n = 2; partners.some((other) => other !== partner && other.id === id); n++) id = `${base}${n}`;
-    for (const issue of issues()) {
-      if (issue.partners) issue.partners = Object.fromEntries(Object.entries(issue.partners).map(([name, people]) => [name === partner.id ? id : name, people]));
-    }
     partner.id = id;
     changed();
   }
@@ -154,7 +151,7 @@ function namePartners() {
 
 
 // ---------- What is tied to something else ------------------------------------------------
-// A news to its phase and categories, by their names; the people in an issue to a partner. When the other
+// A news to its phase and categories, by their names. When the other
 // thing gets a new name or goes away, here or with "Odbaci", they follow: nothing is left behind.
 
 /**
@@ -178,7 +175,7 @@ function markNames(content, site = published) {
   if (content[entries]) mark(phases(content[entries]), phases(site[entries]), (a, b) => a.at === b.at);
 }
 
-/** The published content of this file, tied to the phases, categories and partners as they are here. */
+/** The published content of this file, tied to the phases and categories as they are here. */
 function asNow(file, content) {
   const result = copy(content);
   if (isNewsFile(file)) {
@@ -188,17 +185,7 @@ function asNow(file, content) {
       return !category ? [] : isCategory(name)(category) ? [name] : [categoryKey(category)];
     });
   }
-  if (file === CONTENT_FILES.issues) releasePeople(result);
   return result;
-}
-
-/** In the issues there are only the people of the partners that exist. */
-function releasePeople(list) {
-  const ids = files[CONTENT_FILES.partners].map(({ id }) => id);
-  for (const issue of list) {
-    const kept = Object.entries(issue.partners ?? {}).filter(([id]) => ids.includes(id));
-    write(issue, 'partners', kept.length ? Object.fromEntries(kept) : '', true);
-  }
 }
 
 // What phases there were before something was typed or removed
@@ -425,7 +412,6 @@ const canvas = createCanvas(frame, {
       } else delete owner[key];                     // the title of a section
     } else {
       owner.splice(key, 1);
-      if (isPartners(place)) releasePeople(issues());
       const list = place.replace(/\/\d+$/, '');
       const at = locate(list);
       if (!owner.length && fieldAt(fields, list).optional) delete at.owner[at.key];
@@ -446,7 +432,8 @@ const canvas = createCanvas(frame, {
   /** A link to another page of the site opens that page here; any other one in a new tab. */
   follow(href) {
     const { origin, pathname, search, hash } = new URL(href, new URL('../', location.href));
-    const page = origin === location.origin && PAGES.find(([id]) => pathname.endsWith(`/${id}`))?.[0];
+    const file = pathname.split('/').pop() || 'index.html';            // "./" is the home page
+    const page = origin === location.origin && PAGES.find(([id]) => id === file)?.[0];
     if (page) show(page, hash || '#main', null, search.replace('?', '&'));
     else if (/^https?:/.test(href)) window.open(href, '_blank', 'noopener');
   },
@@ -719,11 +706,12 @@ function partShown(place, value) {
   return picture && h('span', { class: 'change__part', style: `aspect-ratio: ${ratio}` }, h('img', { src: form.fileUrl(picture), alt: '', style: partCss(value || initial) }));
 }
 
+const short = (text) => (text.length > 70 ? `${text.slice(0, 70).replace(/\s\S*$/, '')}…` : text);
 const nameOf = (item) => {
   if (item === null || typeof item !== 'object') return String(item ?? '');
+  if (item.schoolYear && !item.title) return short([item.schoolYear, item.people?.join(', ')].filter(Boolean).join(': '));      // of a partner
   const value = [item.title, item.name, item.label, item.quote, item.author, item.text, item].find((part) => part && (typeof part === 'string' || part.hr || part.en)) ?? lookName(item.template);
-  const text = typeof value === 'string' ? value : inLanguage(value);
-  return text.length > 70 ? `${text.slice(0, 70).replace(/\s\S*$/, '')}…` : text;
+  return short(typeof value === 'string' ? value : inLanguage(value));
 };
 
 /** "Faza „Mentoriranje u školi”: Opis" */
@@ -731,8 +719,17 @@ function whatChanged({ place, kind, lang, what: said }) {
   if (said) return said;
   const [file, ...path] = place.split('/');
   const language = lang && lang !== preview.lang ? ` (${tr(lang === 'en' ? 'engleski' : 'hrvatski')})` : '';
-  if (path[1] === 'partners' && path[2]) return `${tr('Ljudi')}: ${files[CONTENT_FILES.partners].find(({ id }) => id === path[2])?.name ?? path[2]}`;
-  if (file === CONTENT_FILES.texts) return `${tr(TEXT_GROUPS.find(({ id }) => id === path[0]?.split('.')[0])?.title ?? 'Tekst')}${language}`;
+  // "Partner „PMF”, 2025./2026.": its school years, and the people in one of them
+  if (file === CONTENT_FILES.partners && path[1] === 'years') {
+    const partner = files[file][path[0]];
+    const year = path.length > 3 && partner?.years?.[path[2]]?.schoolYear;
+    return `${tr('Partner')}${tr(' „{name}”', { name: nameOf(partner) })}${year ? `, ${year}` : ''}`;
+  }
+  // "Izbornik: „Partneri” (engleski)"
+  if (file === CONTENT_FILES.texts) {
+    const hr = (files[file][path[0]] ?? published[file][path[0]])?.hr;
+    return `${tr(TEXT_GROUPS.find(({ id }) => id === path[0]?.split('.')[0])?.title ?? 'Tekst')}${hr ? `:${tr(' „{name}”', { name: short(hr) })}` : ''}${language}`;
+  }
   // A paper, a phase…: the last list it is in. In sections the section is named.
   const isIndex = (part) => /^\d+$/.test(part);
   const at = path[0] === 'sections' ? path.findIndex(isIndex) : path.findLastIndex(isIndex);
@@ -754,7 +751,16 @@ function changeRow(change) {
   const { kind, place, before, after, lang } = change;
   const type = fieldAt(fields, place)?.type;
   const content = () => {
-    if (kind === 'moved') return tr('Promijenjen je redoslijed.');
+    if (kind === 'moved') {
+      // The issues and their timelines are shown the newest first
+      const onPage = (index, size) => ([CONTENT_FILES.issues, CONTENT_FILES.timeline].includes(place) ? size - index : index + 1);
+      return change.moved.map(({ item, from, to }) => {
+        const where = { name: nameOf(item) || tr('prazno'), to: onPage(to, change.sizes[1]), from: onPage(from, change.sizes[0]) };
+        return typeof item === 'string' && /\/(gallery|photos)$/.test(place)
+          ? h('p', {}, h('img', { src: form.fileUrl(item), alt: '' }), tr('Sada je na {to}. mjestu (prije na {from}.)', where))
+          : h('p', {}, tr('„{name}” je sada na {to}. mjestu (prije na {from}.)', where));
+      });
+    }
     if (kind !== 'changed') {
       const value = kind === 'added' ? after : before;
       const picture = typeof value === 'string' ? type === 'image' || /\/(gallery|photos)$/.test(place) ? value : null : value.image ?? value.logo ?? value.photo;
@@ -801,7 +807,6 @@ function discard(file) {
   const names = files[file]?.categories ?? [];
   const phases = allPhases(timeline()).map(({ id, phase }) => ({ name: id, was: phase.was }));
   const categories = categoryList().map((category) => ({ name: categoryId(categoryKey(category)), was: category.was }));
-  const partners = files[CONTENT_FILES.partners].map(({ id }) => id);
   if (published[file]) files[file] = asNow(file, published[file]); else delete files[file];
 
   if (isNewsFile(file)) dropCategories(names);
@@ -812,13 +817,6 @@ function discard(file) {
       const nameOn = (id) => site?.categories.find((other) => categoryId(other) === id) ?? categoryKey(categoryList().find(({ was }) => was === id));
       news.categories = backOnSite(news.categories.map(categoryId), categories, (site?.categories ?? []).map(categoryId)).map(nameOn);
       if (!news.categories.some((other) => categoryId(other) === MAGAZINE_CATEGORY)) news.phase = '';
-    }
-  }
-  if (file === CONTENT_FILES.partners) {
-    releasePeople(issues());
-    for (const issue of issues()) {                        // the people of a partner that is back
-      const people = published[CONTENT_FILES.issues].find(({ id }) => id === issue.id)?.partners ?? {};
-      for (const [id, list] of Object.entries(people)) if (!partners.includes(id)) issue.partners = { ...issue.partners, [id]: copy(list) };
     }
   }
   adoptCategories(files);
@@ -946,10 +944,9 @@ async function goTo(place, { lang, open } = {}) {
   const { page, target, news } = whereIs(place);
   if (preview.page !== page || (news && preview.news !== news)) show(page, null, news);
   if (lang && lang !== shownVersion() && (news || file === CONTENT_FILES.about)) setVersion(lang);
-  const wanted = path[1] === 'partners' && path[2] ? `${CONTENT_FILES.partners}/${files[CONTENT_FILES.partners].findIndex(({ id }) => id === path[2])}/people` : place;
   await wait(160);
   for (let i = 0; i < 40 && turn === going; i++) {
-    if (preview.ready && (!path.length || (open ? canvas.showPlace(open) : canvas.point(wanted)))) break;
+    if (preview.ready && (!path.length || (open ? canvas.showPlace(open) : canvas.point(place)))) break;
     await wait(80);
     if (i === 39) path.length = 0;
   }
@@ -1010,9 +1007,36 @@ function converted(file, content, timelines = [timeline(), published[CONTENT_FIL
   return { gallery: [], sections: [], ...content, phase: timelines.map((list) => matchPhase(list, content.phase)?.id).find(Boolean) ?? '' };      // every part, also in a news of a draft from before
 }
 
+/**
+ * Drafts and files from before 21 December 2026 have the people of the partners with the issues, by issue; now
+ * every partner has them itself, by school years (lib/journal.js). `set`: the files of a draft or of a loaded file,
+ * changed in place; `partners`: the partners as they are here, for those that the set doesn't have.
+ */
+function peopleToPartners(set, partners) {
+  const issues = set[CONTENT_FILES.issues] ?? [];
+  if (!issues.some((issue) => issue.partners) && !set[CONTENT_FILES.partners]?.some((partner) => !partner.years)) return;
+  const list = set[CONTENT_FILES.partners] ??= copy(partners);
+  const add = (partner, schoolYear, names = []) => {
+    let year = partner.years.find((other) => other.schoolYear === schoolYear);
+    if (!year) partner.years.push(year = { schoolYear });
+    const people = year.people ?? [];
+    for (const name of names) if (!people.some((other) => personKey(other) === personKey(name))) people.push(name);
+    if (people.length) year.people = people;
+  };
+  for (const partner of list) {
+    partner.years ??= copy(partners.find(({ id }) => id === partner.id)?.years ?? []);
+    for (const issue of issues) if (issue.partners?.[partner.id]) add(partner, issue.schoolYear || thisSchoolYear(), issue.partners[partner.id]);
+    if (partner.people) add(partner, thisSchoolYear(), partner.people);           // in no issue yet
+    delete partner.people;
+    partner.years.sort((a, b) => a.schoolYear.localeCompare(b.schoolYear));
+  }
+  for (const issue of issues) delete issue.partners;
+}
+
 /** Puts my changes over what is published. Somebody may have published something since. */
 function takeChanges(draft) {
   const { files: changes = {}, bases: before = {} } = draft;
+  for (const set of [changes, before]) peopleToPartners(set, published[CONTENT_FILES.partners]);
   // The content first: news are tied to the phases in it
   for (const file of Object.keys(changes).sort((a, b) => isNewsFile(a) - isNewsFile(b))) {
     const mine = converted(file, changes[file]);
@@ -1223,6 +1247,9 @@ async function load(list) {
     }
   }
   for (const [file, content] of found) { const now = converted(file, content); if (now) found.set(file, now); else found.delete(file); }
+  const set = Object.fromEntries(found);
+  peopleToPartners(set, files[CONTENT_FILES.partners]);
+  for (const [file, content] of Object.entries(set)) found.set(file, content);
   const removedNews = texts.filter(([, text]) => isRemovedNews(text)).map(([id]) => `${id}.md`);
   for (const [id, text] of texts) if (!removedNews.includes(`${id}.md`)) found.set(`${id}.md`, readNews(id, text, [...timeline(), ...(found.get(CONTENT_FILES.timeline) ?? [])]));
   if (!found.size && !removedNews.length) throw new Error(tr('U toj datoteci nema izmjena. Odaberite onu koju ste preuzeli iz Editora.'));

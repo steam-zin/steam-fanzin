@@ -59,7 +59,7 @@ export function footerHtml(settings) {
               <ul>
                 <li><a href="about.html" data-i18n="footer.aboutLink">${text('footer.aboutLink')}</a></li>
                 <li><a href="news.html" data-i18n="footer.news">${text('footer.news')}</a></li>
-                <li><a href="index.html#casopis" data-i18n="footer.magazine">${text('footer.magazine')}</a></li>
+                <li><a href="./#casopis" data-i18n="footer.magazine">${text('footer.magazine')}</a></li>
                 ${contact.website || isEditing() ? `<li><a href="${escapeHtml(contact.website)}" rel="noopener" data-i18n="footer.school"${linkMark([contact, 'website'])}>${text('footer.school')}</a></li>` : ''}
               </ul>
             </div>

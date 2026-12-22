@@ -85,6 +85,7 @@ export function schoolYearOf(isoDate) {
   const start = month >= 9 ? year : year - 1;
   return `${start}./${start + 1}.`;
 }
+export const thisSchoolYear = () => schoolYearOf(new Date().toLocaleDateString('sv-SE'));      // the date in local time
 
 // ---------- Front matter ------------------------------------------------------
 

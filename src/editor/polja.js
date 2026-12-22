@@ -12,12 +12,13 @@
 //   image (maxSize, name, photo: kept as JPG, part: the key of its part)
 //   part (image, ratio, initial, help)  which part of the picture is seen in a box of that shape, and how much larger: "50% 30% 1.6"
 //   list  (one, title, fields, create, summary, thumb, add, addEmpty, addImages, addFiles, templates: sekcije.js)
-//   people                              the people of one faculty, by issues
+//   years                               the school years of a partner, with its people in each
 //
 // The words are written here in Croatian; partsOf() and fieldsOf() give them in the language of the page.
 
 import { CONTENT_FILES } from '../assets/js/lib/content.js';
 import { anyItem } from '../assets/js/lib/edit.js';
+import { thisSchoolYear } from '../assets/js/lib/news-file.js';
 import { tr } from './jezik.js';
 import { NEWS_LOOKS, TEMPLATES, sectionsField } from './sekcije.js';
 
@@ -123,11 +124,12 @@ const PARTS = [
     file: CONTENT_FILES.partners, name: 'Partneri', page: 'index.html', target: '#partneri',
     fields: [{
       key: '', type: 'list', one: 'Partner', add: 'Dodaj partnera',
-      create: () => ({ id: '', name: '', logo: '' }),
+      // A new one is a partner in this school year
+      create: () => ({ id: '', name: '', logo: '', years: [{ schoolYear: thisSchoolYear() }] }),
       fields: [
         { key: 'name', label: 'Naziv', required: true, type: 'text' },
         { key: 'logo', label: 'Logotip', required: true, type: 'image', maxSize: 800, name: 'logo', wide: 'wide' },
-        { key: 'people', label: 'Ljudi', type: 'people', hint: 'Svaka osoba u svoj red.' },
+        { key: 'years', title: 'Školska godina', type: 'years', required: true, hint: 'Svaka osoba u svoj red.' },
       ],
     }],
   },
@@ -199,7 +201,7 @@ export const TEXT_GROUPS = [
 ];
 
 /** The order in which an issue is written in casopis.json. */
-export const ISSUE_KEYS = ['id', 'title', 'schoolYear', 'published', 'pages', 'copies', 'cover', 'link', 'articles', 'pictures', 'partners'];
+export const ISSUE_KEYS = ['id', 'title', 'schoolYear', 'published', 'pages', 'copies', 'cover', 'link', 'articles', 'pictures'];
 
 const inLanguage = ({ ...field }) => {
   for (const key of ['label', 'title', 'one', 'add', 'hint', 'optional']) if (typeof field[key] === 'string') field[key] = tr(field[key]);

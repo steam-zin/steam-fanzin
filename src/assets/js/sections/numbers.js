@@ -1,10 +1,10 @@
-// "Brojke": charts computed from the issues (lib/journal.js).
+// "Brojke": charts computed from the issues and the partners (lib/journal.js).
 
-import { loadIssues, renderLive } from '../lib/data.js';
+import { loadIssues, loadPartners, renderLive } from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { FIELDS, fieldLabel } from '../lib/taxonomy.js';
-import { newestFirst, numbersOf, picturesOf } from '../lib/journal.js';
+import { newestFirst, numbersOf, partnerCount, picturesOf } from '../lib/journal.js';
 import { openLightbox } from '../lib/lightbox.js';
 import { siteUrl } from '../lib/paths.js';
 import { edit, isEditing, listItem } from '../lib/edit.js';
@@ -12,6 +12,9 @@ import { setHtml } from '../lib/dom.js';
 import { issueName } from './issues.js';
 
 const ROTATION = 3500;   // ms each picture is shown
+const MAX_ISSUES = 10;   // on one shelf
+const MAX_SHEETS = 16;   // in one stack
+const SHELF_HEIGHT = 152;   // px, the same as .book in home.css
 
 const label = (id) => escapeHtml(t(`numbers.${id}`));
 const head = (id, total) => `<figcaption><h4${edit(`numbers.${id}`)}>${label(id)}</h4><strong class="chart__total" data-count="${total}">${total}</strong></figcaption>`;
@@ -58,38 +61,61 @@ function galleryChart(issues, { gallery }) {
     </figure>`;
 }
 
-/** rows: [{ name, value, isPast, mark }]; in the editor also those without a number, which is typed there. */
-function bars(rows) {
-  const max = Math.max(1, ...rows.map((row) => row.value ?? 0));
-  return `<ul class="bars">${rows.map(({ name, value, isPast, mark }) => `
-        <li${isPast ? ' class="is-past"' : ''}><span class="bars__name">${escapeHtml(name)}</span><span class="bars__row"><i style="--size: ${((value ?? 0) / max).toFixed(4)}"></i><b${mark}>${value ?? ''}</b></span></li>`).join('')}
-      </ul>`;
+/** In the colour of the issue, which is taken from its cover (home.css shows only one spot of it). */
+const coverStyle = ({ cover }) => (cover ? `background-image: url("${siteUrl(cover)}")` : '');
+
+/** Pages: the issue as a book; how thick it is depends on `--value` (home.css). */
+const book = (issue, value) => `<span class="book" style="${escapeHtml(value ? coverStyle(issue) : '')}"></span>`;
+
+/**
+ * Copies: a stack of the printed issue seen from its corner, with the cover on top (drawn in home.css). One sheet
+ * is 10 copies, or more of them once the stack would be too high.
+ */
+function stackOf(values) {
+  const highest = Math.max(1, ...values.map((value) => value ?? 0));
+  const copies = [10, 20, 25, 50, 100, 250, 500, 1000].find((size) => highest / size <= MAX_SHEETS) ?? highest / MAX_SHEETS;
+  const cover = Math.min(62, 164 / values.length);           // about how high the cover on top is: fewer issues = wider stacks
+  const sheet = Math.min(10, Math.floor((SHELF_HEIGHT - cover) / Math.ceil(highest / copies)));   // whole pixels, so all of them are the same
+  return (issue, value) => (value ? `<span class="stack" style="${escapeHtml(`--sheet: ${sheet}px; --sheets: ${Math.max(1, Math.round(value / copies))}; ${coverStyle(issue)}`)}"><i class="stack__cover"></i><i class="stack__spines"></i><i class="stack__pages"></i></span>` : '');
 }
 
-const byIssue = (issues, row, isTyped) => `
+/**
+ * The pages or copies of every issue on a shelf, from the first issue to the newest. They are typed in the editor,
+ * so there it has every issue, also without a number; visitors see the last ones that fit (`total` counts all).
+ */
+function shelfChart(issues, { id, values, total }) {
+  const all = issues.map((issue, i) => ({ issue, name: issueName(issue), value: values[i] }));
+  const shown = isEditing() ? all : all.filter(({ value }) => value != null).slice(-MAX_ISSUES);
+  const draw = id === 'pages' ? book : stackOf(shown.map(({ value }) => value));
+  const short = (name) => (shown.length > 5 ? name.match(/\d+/)?.[0] ?? name : name);   // "Broj 12" → "12" once there are many
+  return `
     <figure class="chart">
-      ${head(row.id, row.total)}
-      ${bars(issues.map((issue, i) => ({ name: issueName(issue), value: row.values[i], isPast: i < issues.length - 1, mark: isTyped ? edit([issue, row.id]) : '' })).filter((bar) => bar.value != null || bar.mark))}
+      ${head(id, total)}
+      <ol class="shelf shelf--${id}">${shown.map(({ issue, name, value }, i) => `
+        <li${value ? '' : ' class="is-empty"'} style="--i: ${i}; --value: ${value ?? 0}"><b${edit([issue, id])}>${value ?? ''}</b>${draw(issue, value)}<span class="shelf__name" title="${escapeHtml(name)}">${escapeHtml(short(name))}</span></li>`).join('')}
+      </ol>
     </figure>`;
+}
 
-/** Everything is computed from the issues; only the numbers of pages and copies are typed. */
-export function numbersHtml(issues) {
-  if (!issues.length) return '';
+/** Everything is computed from the issues and the partners; only the numbers of pages and copies are typed. */
+export function numbersHtml(issues, partners) {
   const numbers = numbersOf(issues);
-  const { papers, gallery, pages, copies, partners } = numbers;
+  const { papers, gallery, pages, copies } = numbers;
+  const partnersTotal = partnerCount(partners);
+  if (!issues.length && !partnersTotal) return '';
   return `
     <div class="charts">
       ${papers.total ? papersChart(issues, numbers) : ''}
       ${gallery.total ? galleryChart(issues, numbers) : ''}
-      ${[pages, copies].filter((row) => row.total || isEditing()).map((row) => byIssue(issues, row, true)).join('')}
-      ${partners.total ? byIssue(issues, partners, false) : ''}
+      ${issues.length ? [pages, copies].filter((row) => row.total || isEditing()).map((row) => shelfChart(issues, row)).join('') : ''}
+      ${partnersTotal ? `<figure class="chart chart--single">${head('partners', partnersTotal)}</figure>` : ''}
     </div>`;
 }
 
 export async function initNumbers() {
   const root = document.querySelector('[data-numbers]');
   if (!root) return;
-  await renderLive(async () => setHtml(root, numbersHtml(await loadIssues())));
+  await renderLive(async () => setHtml(root, numbersHtml(await loadIssues(), await loadPartners())));
   bindTip(root);
   root.addEventListener('click', (event) => {
     const drawings = event.target.closest('.drawings');
