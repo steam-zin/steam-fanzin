@@ -337,10 +337,10 @@ export function createCanvas(frame, editor) {
   // ---------- Pictures ----------------------------------------------------------------------
 
   const replacePicture = (place, files) => safely(async () => {
-    const [file] = files ?? await pick('image/*');
-    if (!file) return;
+    const [picture] = files ?? await editor.form.choosePictures(editor.field(place), { current: valueAt(place) });
+    if (!picture) return;
     const { owner, key } = editor.locate(place);
-    await useImage(file, { ...editor.field(place), key, folder: editor.folder(place) }, owner, editor.form);
+    await useImage(picture, { ...editor.field(place), key, folder: editor.folder(place) }, owner, editor.form);
     redraw();
   });
 
@@ -383,7 +383,7 @@ export function createCanvas(frame, editor) {
     if (field.type === 'both') { editor.addText(place); const title = await drawn(place); if (title) { reveal(title); activate(title); } return; }
     if (field.type === 'url') { openPop({ anchor: button, strip: true, build: () => linkRow(place) }); $('input', pop.element).focus(); return; }
     if (field.type !== 'list' || (field.summary && field.addImages)) { openCard([place], button); return; }
-    if (field.addFiles || field.addImages) { await editor.addFiles(place, await pick(field.addFiles ? DOCUMENTS : 'image/*', true)); return; }
+    if (field.addFiles || field.addImages) { await editor.addFiles(place, field.addFiles ? await pick(DOCUMENTS, true) : await editor.form.choosePictures(field.addImages, { multiple: true })); return; }
     const added = editor.add(place, template);
     if (field.summary) { openItem(valueAt(added)); openCard([place], button); return; }      // items that are only seen in a card
     const item = await drawn(added);
@@ -637,6 +637,7 @@ export function createCanvas(frame, editor) {
     const files = [...event.dataTransfer.files];
     const element = event.target.closest(`${EDITABLE}, [data-add]`);
     if (!files.length || !element) return;
+    close();                                   // the page isn't drawn again while something is being typed
     if (element.dataset.add) { const field = editor.field(element.dataset.add); if (field.type === 'image') replacePicture(element.dataset.add, files); else if (field.addFiles || field.addImages) safely(() => editor.addFiles(element.dataset.add, files)); return; }
     const place = pictureOf(element);
     if (place) replacePicture(place, files);

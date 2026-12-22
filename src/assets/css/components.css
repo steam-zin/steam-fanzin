@@ -364,6 +364,7 @@
   font-size: .975rem;
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -382,19 +383,6 @@
   transition: background-color .15s, color .15s;
 }
 .news-card:hover .news-card__more { background: var(--ink); color: #fff; }
-
-/* Large card: photo left, text right */
-.news-card--wide { display: grid; grid-template-columns: 1.15fr 1fr; }
-.news-card--wide .news-card__media { aspect-ratio: auto; min-height: 340px; border-width: 0 2px 0 0; }
-.news-card--wide .news-card__media img { position: absolute; inset: 0; }
-.news-card--wide .news-card__body { padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3vw, 2.25rem) .6rem; }
-.news-card--wide .news-card__title { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
-.news-card--wide .news-card__summary { font-size: 1.05rem; -webkit-line-clamp: 4; }
-@media (max-width: 760px) {
-  .news-card--wide { grid-template-columns: 1fr; }
-  .news-card--wide .news-card__media { min-height: 0; aspect-ratio: 16 / 10; border-width: 0 0 2px; }
-  .news-card--wide .news-card__body { padding: 1.25rem 1.25rem .6rem; }
-}
 
 .empty-state {
   grid-column: 1 / -1;
@@ -491,6 +479,82 @@
 :lang(en) .quote blockquote p::before { content: "“"; }
 .quote figcaption { display: grid; gap: .15rem; margin-top: 2rem; }
 .quote figcaption span { color: var(--muted); }
+
+
+/* ---------- A text and a photo, on the home page, on "O projektu" and in a news (sections/blocks.js) ---------- */
+
+:is(.block--photo-right, .block--photo-left) > .container { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
+.block--photo-left > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.block__text { max-width: 38rem; }
+.block__photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(85vh, 760px); margin-inline: auto; border: 2px solid var(--ink); border-radius: var(--radius-sm); }      /* whole, in its own shape */
+.block__photo figcaption { margin-top: .6rem; font-size: .9rem; color: var(--muted); }
+
+/* A photo made smaller or larger in the editor: --photo-size of the width of the section (blocks.js); on a phone as large as it fits */
+@media (min-width: 821px) {
+  .block--sized.block--photo-left > .container { grid-template-columns: minmax(0, var(--photo-size)) minmax(0, 1fr); }
+  .block--sized.block--photo-right > .container { grid-template-columns: minmax(0, 1fr) minmax(0, var(--photo-size)); }
+  .block--sized.block--photo .block__photo { width: var(--photo-size); margin-inline: auto; }
+  .block--sized .block__photo img { width: 100%; max-height: none; }
+}
+@media (max-width: 820px) { :is(.block--photo-right, .block--photo-left) > .container { grid-template-columns: 1fr; } }
+
+
+/* ---------- Goals, on the home page and on "O projektu" ---------- */
+
+/* One folded sheet of paper in the colours of the hills, drawn over with a pencil as they are. On narrow screens
+   it unfolds downwards: the sides lean by --lean, to the right and back.
+   Every page is an ink shape (::before) and 2px inside it the paper (::after). */
+.goals { --lean: 14px; margin: 0; padding: 0; list-style: none; filter: drop-shadow(0 14px 12px color-mix(in srgb, var(--ink) 20%, transparent)); }
+.goal {
+  --page: polygon(0 0, calc(100% - var(--lean)) 0, 100% 100%, var(--lean) 100%);
+  --shade: linear-gradient(color-mix(in srgb, var(--ink) 9%, transparent), transparent);
+  position: relative;
+  isolation: isolate;
+  padding: 1.35rem calc(var(--lean) + 1.1rem) 1.5rem;
+  color: var(--ink);
+}
+.goal:nth-child(even) { --page: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); --shade: linear-gradient(transparent, color-mix(in srgb, var(--ink) 15%, transparent)); }
+.goal + .goal { margin-top: -2px; }                    /* the fold is one line */
+.goal::before, .goal::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ink); clip-path: var(--page); }
+.goal::after { inset: 2px; background: var(--shade), url(../img/olovka.webp) var(--pencil, 0 0) / 480px, var(--paper); background-blend-mode: normal, screen; }
+.goal:nth-child(5n + 1) { --paper: var(--hill-0); }
+.goal:nth-child(5n + 2) { --paper: var(--hill-1); --pencil: -190px -70px; }
+.goal:nth-child(5n + 3) { --paper: var(--brand);  --pencil: -380px -140px; color: var(--on-dark); }
+.goal:nth-child(5n + 4) { --paper: var(--hill-3); --pencil: -90px -210px; color: var(--on-dark); }
+.goal:nth-child(5n + 5) { --paper: var(--deep);   --pencil: -280px -280px; color: var(--on-dark); }
+.goal :is(h3, h4) { color: inherit; font-size: var(--title, 1.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; }
+.goal p { margin: .5rem 0 0; font-size: 1rem; line-height: 1.5; }
+
+@media (min-width: 621px) {
+  .goal { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0 2rem; min-height: 6.5rem; }
+  .goal p { margin: 0; }
+}
+/* Up to six stand side by side, seen a little from above: the lower edge leans more than the upper one */
+@media (min-width: 981px) {
+  .goals:not(:has(> :nth-child(7))) {
+    --lean: 26px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 26rem);
+    grid-template-rows: auto minmax(8rem, 1fr);         /* titles and texts line up across the pages */
+  }
+  .goals:not(:has(> :nth-child(6))) { --title: clamp(1.4rem, 2.25vw, 1.85rem); }
+  .goals:not(:has(> :nth-child(7))) > .goal {
+    --page: polygon(0 0, 100% 9px, 100% 100%, 0 calc(100% - var(--lean)));
+    --shade: linear-gradient(90deg, color-mix(in srgb, var(--ink) 12%, transparent), transparent);
+    grid-row: span 2;
+    grid-template: subgrid / 1fr;
+    align-items: start;
+    gap: 1rem;
+    min-height: 0;
+    padding: 2.2rem 1.3rem calc(var(--lean) + 1.5rem);
+  }
+  .goals:not(:has(> :nth-child(7))) > .goal:nth-child(even) {
+    --page: polygon(0 9px, 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+    --shade: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 20%, transparent));
+  }
+  .goals:not(:has(> :nth-child(7))) > .goal + .goal { margin: 0 0 0 -2px; }
+}
 
 
 /* ---------- Photo gallery & lightbox ---------- */

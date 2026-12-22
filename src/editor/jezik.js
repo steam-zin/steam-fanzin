@@ -15,6 +15,7 @@ export const ENGLISH = {
   // On the page
   'Dodaj': 'Add', 'Uredi': 'Edit', 'Uredi vijest': 'Edit article', 'Zamijeni sliku': 'Replace image', 'Uređivanje': 'Editing',
   'Natrag': 'Back', 'Zatvori': 'Close', 'Ukloni': 'Remove', 'Dodaj sliku': 'Add image',
+  'Odaberi sliku': 'Choose an image', 'S računala': 'From computer', 'S mobitela': 'From phone', 'Te slike više nema na stranici.': 'That image is no longer on the site.',
   'Pomakni naprijed': 'Move forward', 'Pomakni natrag': 'Move back', 'Pomakni gore': 'Move up', 'Pomakni dolje': 'Move down',
   'Izgled': 'Layout', 'Promijeni izgled': 'Change layout', 'Novi odjeljak': 'New section',
 
@@ -66,7 +67,7 @@ export const ENGLISH = {
   'Citat': 'Quote', 'Dodaj citat': 'Add quote', 'Tko je to rekao': 'Who said it', 'Gdje je objavljen': 'Where it was published',
 
   // Goals, partners, contact, colours
-  'Ciljevi': 'Goals', 'Cilj': 'Goal', 'Dodaj cilj': 'Add goal', 'Naslov': 'Title', 'Tekst': 'Text', 'Sličica': 'Picture',
+  'Ciljevi': 'Goals', 'Cilj': 'Goal', 'Dodaj cilj': 'Add goal', 'Naslov': 'Title', 'Tekst': 'Text',
   'Partneri': 'Partners', 'Partner': 'Partner', 'Dodaj partnera': 'Add partner', 'Naziv': 'Name', 'Logotip': 'Logo', 'Svaka osoba u svoj red.': 'Each person on a separate line.', 'dr. sc. Ime Prezime': 'dr. sc. Name Surname',
   'Boje i kontakt': 'Colours and contact', 'Glavna boja': 'Main colour', 'Gumbi, poveznice, grafovi i svijetla brda.': 'Buttons, links, charts and light hills.', 'Tamna boja': 'Dark colour', 'Podnožje i tamna brda.': 'Footer and dark hills.',
   'Tirkizna': 'Turquoise', 'Ružičasta': 'Pink', 'oznaka': 'code',
@@ -88,7 +89,7 @@ export const ENGLISH = {
 
   // "Svi tekstovi"
   'Naslovi i gumbi': 'Titles and buttons', 'Traži tekst': 'Search the texts', 'Traži tekst…': 'Search the texts…', 'Tekst između ** je podebljan.': 'Text between ** is bold.', '{marks} ostavite: ondje dođe broj.': 'Leave {marks}: a number goes there.',
-  'Izbornik': 'Navigation', 'Prvi ekran': 'First screen', 'Stranica jedne vijesti': 'Page of an article', 'Kategorije vijesti': 'News categories', 'Časopis': 'Journal', 'Tijek': 'Timeline',
+  'Izbornik': 'Navigation', 'Ukratko o projektu': 'The project in brief', 'Stranica jedne vijesti': 'Page of an article', 'Kategorije vijesti': 'News categories', 'Časopis': 'Journal', 'Tijek': 'Timeline',
   'STEAM područja': 'STEAM fields', 'Citati': 'Quotes', 'Podnožje': 'Footer', 'QR kod': 'QR code', 'Opis za tražilice': 'Description for search engines',
 };
 
@@ -107,7 +108,7 @@ export const pageWords = () => (language === 'en' ? ENGLISH : {});
 // The mistakes found by checkContent() are in Croatian, because the build uses them too
 const THINGS = {
   cilj: 'goal', odjeljak: 'section', partner: 'partner', rad: 'paper', ilustracija: 'illustration', osoba: 'person', citat: 'quote', faza: 'phase', kategorija: 'category', broj: 'issue', tijek: 'timeline', 'društvena mreža': 'social network',
-  naslov: 'the title', naziv: 'the name', slika: 'the image', fotografija: 'the photo', tekst: 'the text', 'sadržaj kartica': 'the content of the cards', 'sadržaj koraka': 'the content of the steps',
+  naslov: 'the title', naziv: 'the name', slika: 'the image', fotografija: 'the photo', tekst: 'the text', 'sadržaj kartica': 'the content of the cards', 'sadržaj koraka': 'the content of the steps', 'sadržaj ciljeva': 'the content of the goals',
   osobe: 'people', 'ime osobe': 'the name of the person', brojke: 'numbers', 'broj (podatak)': 'the number', 'školska godina': 'the school year', fotografije: 'photos', 'hrvatski naziv': 'the Croatian name', 'engleski naziv': 'the English name', 'ime autora': 'the name of the author', ime: 'the name',
   naslovnica: 'the cover', 'poveznica za čitanje': 'the link for reading', 'broj stranica': 'the number of pages', naklada: 'the print run',
 };

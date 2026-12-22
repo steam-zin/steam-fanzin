@@ -37,15 +37,23 @@
     <div class="hero__text">
       <h1 class="hero__title"><span>STEAM</span> <span>fanzin</span></h1>
       <p class="hero__motto" lang="hr">Ruđerov prozor u budućnost</p>
-      <a class="btn btn--secondary" href="about.html"><span data-i18n="hero.ctaAbout"></span></a>
     </div>
   </section>
 
-  <!-- 02 CILJEVI (sadrzaj/ciljevi.json) ============================================================ -->
-  <section class="section" id="ciljevi">
+  <!-- 02 UKRATKO O PROJEKTU (sadrzaj/ukratko.json) ============================================ -->
+  <section class="section" id="projekt">
     <div class="container">
-      <h2 class="section-title" data-i18n="goals.title"></h2>
-      <div data-goals></div>
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="about.title"></h2>
+        <a class="btn btn--secondary" href="about.html"><span data-i18n="about.more"></span> <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div data-brief></div>
+
+      <!-- Ciljevi (sadrzaj/ciljevi.json) -->
+      <div class="subsection" id="ciljevi">
+        <h3 class="subsection__title" data-i18n="goals.title"></h3>
+        <div data-goals></div>
+      </div>
     </div>
   </section>
 

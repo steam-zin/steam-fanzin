@@ -96,19 +96,20 @@ export async function renderPage(page, { news, site }) {
     .replace(/<meta name="description" content="([^"]*)"[^>]*>/, (meta, description) => `${meta}\n  ${shareTags(description)}`);
 
   const latest = sortByDate(news);
-  const { issues, timeline, quotes, partners, goals } = site;
+  const { issues, timeline, quotes, partners, brief, goals } = site;
   const json = { texts: site.texts, settings: site.settings };
 
   html = html.replace(/(<site-header page="([\w-]*)">)(<\/site-header>)/, (_, open, name, close) => open + headerHtml(name) + close)
     .replace(/(<site-footer>)(<\/site-footer>)/, (_, open, close) => open + footerHtml(site.settings) + close);
 
   if (page === 'index.html') {
-    const [{ issuesHtml }, { activitiesHtml }, { latestNewsHtml }, { numbersHtml }, { quotesHtml }, { partnersHtml }, { goalsHtml }] = await Promise.all([
+    const [{ issuesHtml }, { activitiesHtml }, { latestNewsHtml }, { numbersHtml }, { quotesHtml }, { partnersHtml }, { briefHtml }, { goalsHtml }] = await Promise.all([
       load('sections/issues.js'), load('sections/activities.js'), load('sections/news.js'), load('sections/numbers.js'),
-      load('sections/quotes.js'), load('sections/partners.js'), load('sections/goals.js'),
+      load('sections/quotes.js'), load('sections/partners.js'), load('sections/about.js'), load('sections/goals.js'),
     ]);
-    Object.assign(json, { issues, timeline, quotes, partners, goals });
+    Object.assign(json, { issues, timeline, quotes, partners, brief, goals });
     json.news = news.map(({ sections, gallery, ...item }) => item);      // the home page doesn't show the texts and photos
+    html = fill(html, 'data-brief', briefHtml(brief));
     html = fill(html, 'data-goals', goalsHtml(goals));
     html = fill(html, 'data-issues', issuesHtml(issues));
     html = fill(html, 'data-activities', activitiesHtml(timeline, null, latest));

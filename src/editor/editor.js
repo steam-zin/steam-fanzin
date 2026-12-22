@@ -14,7 +14,8 @@ import { getLanguage } from '../assets/js/lib/i18n.js';
 import { allPhases, matchPhase } from '../assets/js/lib/phases.js';
 import { renderInline, renderMarkdown } from '../assets/js/lib/markdown.js';
 import { partCss } from '../assets/js/lib/format.js';
-import { $, $$, FILE_LIMIT, download, fitPreview, resizeImage, safeFileName, sign } from './common.js';
+import { $, $$, DEVICES, FILE_LIMIT, codeOf, download, fileName, fitPreview, resizeImage, safeFileName, sign, sizeOfPicture } from './common.js';
+import { choosePictures } from './galerija.js';
 import { finishDraft, loadDraft, loadHistory, removeFinished, saveDraft, saveFinished } from './drafts.js';
 import { createButton } from './gumb.js';
 import { locale, pageWords, setLanguage, tr, trMessage } from './jezik.js';
@@ -54,10 +55,13 @@ const preview = { page: 'index.html', news: null, query: '', target: null, open:
 
 // ---------- Content -------------------------------------------------------------------
 
-/** As it is published: empty cards and sections of "O projektu", and `was`, are only in the editor. */
+/** Pages made of sections. */
+const hasSections = (file) => [CONTENT_FILES.about, CONTENT_FILES.brief].includes(file);
+
+/** As it is published: empty cards and sections, and `was`, are only in the editor. */
 function tidy(file, content) {
   const withoutMark = ({ was, ...item }) => item;
-  if (file === CONTENT_FILES.about) return tidySections(content);
+  if (hasSections(file)) return tidySections(content);
   if (file === CONTENT_FILES.categories) return content.filter(categoryKey).map(withoutMark);
   if (file === CONTENT_FILES.timeline) return content.map((entry) => ({ ...entry, phases: (entry.phases ?? []).map(withoutMark) }));
   return content;
@@ -93,7 +97,9 @@ const isUsed = (path) => changedFiles().filter((file) => files[file]).some((file
 /** New files that the changed content really uses. */
 const usedUploads = () => [...uploads].filter(([path]) => isUsed(path));
 
-/** `taken`: addresses that are also not free. */
+// A picture is called by the code of the file it was made from (codeOf) and nothing else, a document also by its own
+// name, so two different files never clash. A picture for a smaller and for a larger place may have the same name.
+/** An address in this folder that nothing has. `taken`: addresses that are also not free. */
 function freePath(folder, name, taken = []) {
   const known = JSON.stringify([published, files]);
   const path = (n) => `${folder}/${n === 1 ? name : name.replace(/(\.\w+)$/, `-${n}$1`)}`;
@@ -101,6 +107,70 @@ function freePath(folder, name, taken = []) {
   let n = 1;
   while (isTaken(path(n))) n++;
   return path(n);
+}
+
+const urlOf = (path) => uploads.get(path)?.url ?? `../${path}`;
+/** A picture or a document as it is now, new or from the site; null: it isn't there. */
+async function fileAt(path) {
+  if (uploads.has(path)) return uploads.get(path).blob;
+  const response = await fetch(urlOf(path));
+  return response.ok ? response.blob() : null;
+}
+
+/**
+ * A picture from the site is used once more, in this folder: every news has its pictures in its own, so it stays whole
+ * when another one is removed. It is added as a new one also where it already is: until the changes
+ * are published, somebody may remove it from the site.
+ */
+async function reuse(path, folder) {
+  const blob = await fileAt(path);
+  if (!blob) throw new Error(tr('Te slike više nema na stranici.'));
+  const same = `${folder}/${fileName(path)}`;
+  if (same === path) return addUpload(path, blob);
+  const there = JSON.stringify([published, files]).includes(`"${same}"`) || uploads.has(same) ? await fileAt(same) : null;
+  return addUpload(there && !(await isSameFile(there, blob)) ? freePath(folder, fileName(path)) : same, blob);
+}
+
+const codeIn = (path) => fileName(path).split(/[-.]/)[0];
+/** How long a file is, without taking it from the site. */
+const lengthOf = async (path) => uploads.get(path)?.blob.size
+  ?? Number((await fetch(urlOf(path), { method: 'HEAD' }).catch(() => null))?.headers.get('content-length'));
+
+/**
+ * The same picture is never kept twice, whatever it is called where it comes from: → the path of the one on the site
+ * that was made from this file and is large enough here, or is this very file. `wanted`: what would be made from it now.
+ */
+async function sameOnSite(file, code, wanted) {
+  const paths = pictures().map(({ path }) => path);
+  for (const path of paths.filter((other) => codeIn(other) === code)) {
+    if (wanted.isClear && path.endsWith('.jpg')) continue;                         // it has lost its transparency
+    if (path.endsWith('.svg') || (await sizeOfPicture(urlOf(path)).catch(() => null))?.width >= wanted.width) return path;
+  }
+  // One that was taken from the site has the code of the file it was made from, not its own
+  const lengths = await Promise.all(paths.map(lengthOf));
+  for (const path of paths.filter((_, i) => lengths[i] === file.size)) {
+    const there = await fileAt(path);
+    if (there && await isSameFile(there, file)) return path;
+  }
+  return null;
+}
+
+/** Every picture of the site, with the changes; a picture that is in several news only once. The new ones first, then those of this kind (polja.js). */
+function pictures(kind) {
+  const found = new Map();                     // file name → { path, kind }
+  const collect = (value, [first, ...rest], field) => {
+    if (first === undefined) { if (value && !found.has(fileName(value))) found.set(fileName(value), { path: value, kind: field.kind }); }
+    else if (first === '*') (value ?? []).forEach((item) => collect(item, rest, field));
+    else collect(value?.[first], rest, field);
+  };
+  for (const [pattern, field] of fields) {
+    if (field.type !== 'image') continue;
+    const [root, ...steps] = pattern.split('/');
+    for (const set of [files, published]) for (const file of Object.keys(set)) if (root === (isNewsFile(file) ? '*.md' : file)) collect(set[file], steps, field);
+  }
+  const added = [...uploads.keys()].map(fileName);
+  const rank = (picture) => (added.includes(fileName(picture.path)) ? -1 - added.indexOf(fileName(picture.path)) : picture.kind === kind ? 0 : 1);
+  return [...found.values()].sort((a, b) => rank(a) - rank(b)).map(({ path }) => ({ path, url: urlOf(path) }));
 }
 
 // A picture from a ZIP or an older draft comes without its type, and browsers show an SVG only with it
@@ -303,6 +373,8 @@ function endNaming() {
 
 // ---------- Changes made on the page ------------------------------------------------------
 
+const DRAWING = { width: 2, height: 1 };       // an SVG has no size of its own
+
 const form = {
   changed: () => changed(),
   redraw: () => canvas.redraw(),
@@ -313,7 +385,9 @@ const form = {
   partners: () => files[CONTENT_FILES.partners],
   lang: () => preview.lang,
   translate: translated,
-  fileUrl: (path) => uploads.get(path)?.url ?? `../${path}`,
+  fileUrl: urlOf,
+  /** From the gallery. → files and paths for addImage() */
+  choosePictures: ({ kind }, options) => choosePictures(pictures(kind), options),
   /** The most used on the site first. They stay in place while they are chosen. */
   categories: () => categoryList().map((category) => ({ category, count: newsWith(category, published).length })).sort((a, b) => b.count - a.count).map(({ category }) => category),
   inLanguage: (pair) => inLanguage(pair),
@@ -321,10 +395,17 @@ const form = {
   nameCategory, addCategory, removeCategory, canRemoveCategory,
   /** Its Croatian name can't be changed. */
   isFixedCategory: isMagazine,
-  async addImage(file, { maxSize, name, folder = UPLOADS_FOLDER, photo }) {
-    if (file.type === 'image/svg+xml' && !photo) return { path: addUpload(freePath(folder, `${name}.svg`), file), width: 2, height: 1 };
-    const { blob, width, height } = await resizeImage(file, { maxSize, quality: .85, type: photo ? 'image/jpeg' : 'image/webp' });
-    return { path: addUpload(freePath(folder, `${name}.${{ 'image/jpeg': 'jpg', 'image/webp': 'webp' }[blob.type] ?? 'png'}`), blob), width, height };
+  /** `picture`: a file, or the path of a picture from the site. */
+  async addImage(picture, { maxSize, folder = UPLOADS_FOLDER, photo }) {
+    const fromSite = async (from) => { const path = await reuse(from, folder); return { path, ...(path.endsWith('.svg') ? DRAWING : await sizeOfPicture(urlOf(path))) }; };
+    if (typeof picture === 'string') return fromSite(picture);
+    const made = picture.type === 'image/svg+xml' && !photo ? { blob: picture, ...DRAWING }
+      : await resizeImage(picture, { maxSize, quality: .85, type: photo ? 'image/jpeg' : 'image/webp' });
+    const code = await codeOf(picture);
+    const same = await sameOnSite(picture, code, made);
+    if (same) return fromSite(same);
+    const type = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[made.blob.type] ?? 'png';
+    return { path: addUpload(`${folder}/${code}.${type}`, made.blob), width: made.width, height: made.height };
   },
   show,
 };
@@ -382,7 +463,7 @@ const canvas = createCanvas(frame, {
     for (const item of list) {
       if (addImages) { added.push((await form.addImage(item, { ...addImages, folder })).path); continue; }
       if (item.size > FILE_LIMIT) throw new Error(tr('„{name}” je prevelik: najviše 25 MB.', { name: item.name }));
-      added.push({ file: addUpload(freePath(folder, safeFileName(item.name)), item), name: item.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() });
+      added.push({ file: addUpload(`${folder}/${safeFileName(item.name, await codeOf(item))}`, item), name: item.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() });
     }
     owner[key] = [...(owner[key] ?? []), ...added];
     changed({ now: true });
@@ -637,8 +718,8 @@ function openMenu() {
             small(tr('Poništi (Ctrl + Z)'), '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', undo, { disabled: !past.length }),
             small(tr('Ponovi (Ctrl + Y)'), '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>', redo, { disabled: !future.length })),
           innerWidth >= 500 && h('div', { class: 'tabs' },
-            device('desktop', tr('Računalo'), '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'),
-            device('mobile', tr('Mobitel'), '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'))),
+            device('desktop', tr('Računalo'), DEVICES.desktop),
+            device('mobile', tr('Mobitel'), DEVICES.mobile))),
         h('div', { class: 'menu__row' },
           h('button', { type: 'button', class: 'btn', title: tr('Nastavite rad s drugog računala'), onclick: () => picker.click() }, tr('Učitaj')),
           h('button', { type: 'button', class: 'btn btn--primary', disabled: !changes.length, onclick: () => safely(finish) }, tr('Završi'))),
@@ -853,7 +934,6 @@ function sendContent() {
   });
   const content = withFiles(Object.fromEntries(Object.entries(files).filter(([file]) => !isNewsFile(file))));
   for (const file of [CONTENT_FILES.issues, CONTENT_FILES.timeline]) for (const item of content[file]) item.isNew = !published[file].some(({ id }) => id === item.id);       // can be removed
-  for (const goal of content[CONTENT_FILES.goals]) goal.image ||= NO_PICTURE;
 
   const sizeOf = (path) => uploads.get(path)?.blob.size ?? sizes.get(path);
   // Those without a word are only in the list of news, where they can be continued
@@ -983,7 +1063,7 @@ function changed({ now = false } = {}) {
 /** Everything that isn't on the site yet; null: a news that is to be deleted. */
 function myChanges() {
   const started = startedNews();
-  const isStarted = (file) => started.includes(file) || (file === CONTENT_FILES.about && canonical(files[file]) !== canonical(published[file]));      // also sections without a word
+  const isStarted = (file) => started.includes(file) || (hasSections(file) && canonical(files[file]) !== canonical(published[file]));      // also sections without a word
   const names = new Set([...changedFiles(), ...Object.keys(files).filter(isStarted)]);
   return { files: Object.fromEntries([...names].map((file) => [file, files[file] ?? null])), bases: { ...bases } };
 }
@@ -1181,7 +1261,8 @@ async function finish() {
 async function leave(message) {
   try { sessionStorage.setItem(MESSAGE, message); } catch { /* storage blocked */ }
   const { page, news, lang } = preview;
-  const address = new URL(`../${page === 'article.html' && !published[news] ? 'news.html' : page}`, location.href);
+  const name = page === 'article.html' && !published[news] ? 'news.html' : page;
+  const address = new URL(`../${name === 'index.html' ? '' : name}`, location.href);       // the home page is only steamfanzin.com
   if (page === 'article.html' && published[news]) address.searchParams.set('id', idOf(news));
   if (lang !== getLanguage()) address.searchParams.set('lang', lang);
   await wait(500);                             // some browsers stop a download if the page is left at once
@@ -1258,7 +1339,7 @@ async function load(list) {
     if (!uploads.has(path)) { addUpload(path, blob); continue; }
     if (await isSameFile(uploads.get(path).blob, blob)) continue;
     // Another picture with the same name was already added here: the new one gets a name of its own
-    const free = freePath(path.slice(0, path.lastIndexOf('/')), path.split('/').pop(), media.map(([other]) => other));
+    const free = freePath(path.slice(0, path.lastIndexOf('/')), fileName(path), media.map(([other]) => other));
     addUpload(free, blob);
     for (const [file, content] of found) found.set(file, withPath(content, path, free));
   }

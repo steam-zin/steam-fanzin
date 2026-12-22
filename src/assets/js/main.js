@@ -14,7 +14,8 @@ import { initNumbers } from './sections/numbers.js';
 import { initQuotes } from './sections/quotes.js';
 import { initPartners } from './sections/partners.js';
 import { initGoals } from './sections/goals.js';
-import { initAbout } from './sections/about.js';
+import { initAbout, initBrief } from './sections/about.js';
+import { initStage } from './sections/stage.js';
 
 /** What the editor has to say once it is finished and this page opens (src/editor/editor.js). */
 function showMessage() {
@@ -33,6 +34,7 @@ function showMessage() {
 await initI18n();
 
 const sections = [
+  initBrief,
   initGoals,
   initAbout,
   initActivities,
@@ -43,6 +45,7 @@ const sections = [
   initNumbers,
   initQuotes,
   initPartners,
+  initStage,
 ];
 
 // Links on the page glide to their section, but a page that opens at a section must be there

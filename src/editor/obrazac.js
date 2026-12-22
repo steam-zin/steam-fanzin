@@ -40,7 +40,8 @@ export const openItem = (item) => opened.add(item);
  *   changed(), redraw(), close(), say(text), show(page, target), fileUrl(path), issues(), timeline(), partners(),
  *   categories(), namedCategory(): the one that is being named, nameCategory(category or null), addCategory(news),
  *   removeCategory(category), canRemoveCategory(category, news), isFixedCategory(category), lang(), translate(text, from, to),
- *   inLanguage({ hr, en }), addImage(file, { maxSize, name, folder }) → { path, width, height }
+ *   inLanguage({ hr, en }), choosePictures({ kind }, { multiple, current }) → [picture]: a file or a path (galerija.js),
+ *   addImage(picture, { maxSize, folder, photo }) → { path, width, height }
  */
 export function fieldElement(field, owner, form) {
   const element = (FIELDS[field.type] ?? FIELDS.text)(field, owner, form);
@@ -84,8 +85,8 @@ export function pick(accept, multiple = false) {
   });
 }
 
-export async function useImage(file, field, owner, form) {
-  const image = await form.addImage(file, field);
+export async function useImage(picture, field, owner, form) {
+  const image = await form.addImage(picture, field);
   write(owner, field.key, image.path);
   if (field.wide) write(owner, field.wide, image.width > image.height * 2 || null, true);
   if (field.part) write(owner, field.part, '', true);         // another picture: its middle again
@@ -260,7 +261,7 @@ const FIELDS = {
   image(field, owner, form) {
     const path = read(owner, field.key);
     const use = ([file]) => form.safely(async () => { if (file) { await useImage(file, field, owner, form); form.redraw(); } });
-    const choose = async () => use(await pick('image/*'));
+    const choose = async () => use(await form.choosePictures(field, { current: path }));
     return group(field, fileBox(use, path
       ? h('span', { class: 'file-box__picture' },
         h('button', { type: 'button', class: 'file-box__replace', 'data-tip': tr('Zamijeni sliku'), 'aria-label': tr('Zamijeni sliku'), onclick: choose }, h('img', { src: form.fileUrl(path), alt: '' })),
@@ -358,7 +359,7 @@ const FIELDS = {
     const addOne = () => { items.push(field.create(items)); opened.add(items.at(-1)); save(); };
     const add = async () => {
       if (!field.addImages) { addOne(); return; }
-      for (const file of await pick('image/*', true)) {
+      for (const file of await form.choosePictures(field.addImages, { multiple: true })) {
         const { path } = await form.addImage(file, field.addImages);
         items.push({ ...field.create(items), [field.addImages.key]: path });
         opened.add(items.at(-1));

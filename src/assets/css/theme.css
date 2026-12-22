@@ -20,7 +20,8 @@
   --brand-strong: oklch(from var(--theme) .38 calc(c * .85) h);
   --brand-soft:   oklch(from var(--theme) .95 calc(c * .2) h);
 
-  --hill-1: oklch(from var(--theme) .79 calc(c * .75) h);          /* hills, light to dark */
+  --hill-0: oklch(from var(--theme) .86 calc(c * .55) h);          /* hills and the pages of "Ciljevi", light to dark */
+  --hill-1: oklch(from var(--theme) .79 calc(c * .75) h);
   --hill-2: oklch(from var(--theme) .63 calc(c * .9) h);
   --hill-3: oklch(from var(--theme-dark) .42 c h);
   --deep:   oklch(from var(--theme-dark) .29 calc(c * .75) h);      /* footer */
@@ -50,7 +51,7 @@
 @supports not (color: oklch(from red l c h)) {
   :root {
     --brand: #0c6e69; --brand-strong: #08524f; --brand-soft: #e3f1ef;
-    --hill-1: #8fcfc3; --hill-2: #4f9f9a; --hill-3: #234f6a; --deep: #14303f;
+    --hill-0: #b4dfd6; --hill-1: #8fcfc3; --hill-2: #4f9f9a; --hill-3: #234f6a; --deep: #14303f;
     --on-dark-2: #dbe6ec; --on-dark-muted: #a9bfcb;
     --ink: #12201f; --ink-2: #3b4c4b; --muted: #566564;
     --line: #dfe6e5; --line-2: #c9d4d3; --bg-alt: #f3f7f6;

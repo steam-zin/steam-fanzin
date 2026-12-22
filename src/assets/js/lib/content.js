@@ -16,6 +16,7 @@ export const CONTENT_FILES = {
   issues: 'casopis.json',
   timeline: 'tijek.json',
   quotes: 'citati.json',
+  brief: 'ukratko.json',
   goals: 'ciljevi.json',
   about: 'o-projektu.json',
   partners: 'partneri.json',
@@ -47,6 +48,7 @@ const SECTION_NEEDS = {
   text: [['text', 'tekst']],
   cards: [['cards', 'sadržaj kartica']],
   steps: [['steps', 'sadržaj koraka']],
+  goals: [['goals', 'sadržaj ciljeva']],
   people: [['people', 'osobe'], ['people', 'ime osobe', 'name']],
   numbers: [['numbers', 'brojke'], ['numbers', 'broj', 'number']],
   gallery: [['photos', 'fotografije']],
@@ -56,7 +58,7 @@ const inCroatian = (value) => (value !== null && typeof value === 'object' && 'h
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 
-/** Mistakes in sections, of "O projektu" or of a news: say(message, place), the place inside `at`. */
+/** Mistakes in sections, of "O projektu", of "Ukratko o projektu" or of a news: say(message, place), the place inside `at`. */
 export function checkSections(sections, at, say, fileExists = () => true) {
   sections.forEach((section, i) => {
     const place = `${at}/${i}`;
@@ -103,12 +105,13 @@ export function checkContent(files, fileExists = () => true) {
   check('goals', (goals, say) => list(goals, say).forEach((goal, i) => {
     const where = goal.title?.hr ? `cilj "${goal.title.hr}"` : `${i + 1}. cilj`;
     if (!goal.title?.hr) say(`${where}: nedostaje naslov.`);
-    picture(say, where, goal.image);
   }));
-  check('about', (about, say) => {
-    if (!Array.isArray(about.sections)) { say('nedostaje popis "sections": [ ].'); return; }
-    checkSections(about.sections, 'sections', say, fileExists);
-  });
+  for (const name of ['brief', 'about']) {
+    check(name, ({ sections }, say) => {
+      if (!Array.isArray(sections)) { say('nedostaje popis "sections": [ ].'); return; }
+      checkSections(sections, 'sections', say, fileExists);
+    });
+  }
   check('partners', (partners, say) => {
     const ids = new Set();
     list(partners, say).forEach((partner, i) => {

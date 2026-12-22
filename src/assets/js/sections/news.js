@@ -102,11 +102,12 @@ const coverTemplate = (item) => `
 
 /** One downloadable document: icon with the file type, name, size. */
 function documentTemplate(doc) {
-  const ext = (doc.file.split('.').pop() || '').toUpperCase().slice(0, 4);
+  const [, type = ''] = doc.file.match(/\.(\w+)$/) ?? [];
+  const ext = type.toUpperCase().slice(0, 4);
   const size = doc.size ? formatSize(doc.size) : '';
   return `
     <li${listItem(doc)}>
-      <a class="document" href="${escapeHtml(siteUrl(doc.url))}" download="${escapeHtml(doc.file)}" target="_blank" rel="noopener">
+      <a class="document" href="${escapeHtml(siteUrl(doc.url))}" download="${escapeHtml(doc.name ? `${doc.name}.${type}` : doc.file)}" target="_blank" rel="noopener">
         <span class="document__icon" data-ext="${escapeHtml(ext.toLowerCase())}">${escapeHtml(ext)}</span>
         <span class="document__text">
           <strong${edit([doc, 'name'])}>${escapeHtml(doc.name || doc.file)}</strong>

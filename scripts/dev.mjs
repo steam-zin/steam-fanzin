@@ -97,6 +97,7 @@ const server = http.createServer(async (req, res) => {
     // The browser keeps the file, but asks every time whether it has changed
     const { mtimeMs, size } = await stat(file);
     const headers = { 'cache-control': 'no-cache', etag: `"${Math.round(mtimeMs)}-${size}"` };
+    if (req.method === 'HEAD') { res.writeHead(200, { ...headers, 'content-length': size }); return res.end(); }
     if (req.headers['if-none-match'] === headers.etag) { res.writeHead(304, headers); return res.end(); }
     const content = await readFile(file);
     res.writeHead(200, { ...headers, 'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });

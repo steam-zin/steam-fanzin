@@ -5,10 +5,9 @@
 //   vijesti/
 //     2026-11-04-k3f9q2xa/
 //       vijest.md
-//       naslovna.jpg
-//       foto-1.jpg …              (photos of the sections)
-//       1.jpg  2.jpg …            (gallery)
-//       prezentacija.pdf …        (documents)
+//       naslovna.jpg              (the names may be any; the editor calls a picture by a code made from
+//       foto-1.jpg …               the file itself, "k3f9q2xa7b.jpg", so two different ones never clash)
+//       prezentacija.pdf …
 //
 // vijest.md:
 //

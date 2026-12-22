@@ -1,5 +1,6 @@
-// Sections, each shown in the look named in its "template": the page "O projektu" (sadrzaj/o-projektu.json)
-// and the text of a news (vijest.md). A new look needs its template here, its style in pages.css, its fields
+// Sections, each shown in the look named in its "template": the page "O projektu" (sadrzaj/o-projektu.json),
+// "Ukratko o projektu" on the home page and the text of a news (vijest.md). A new look needs its template here, its
+// style in pages.css (components.css, if it is also on the home page), its fields
 // in src/editor/sekcije.js and what must be filled in in lib/content.js.
 
 import { localize, t } from '../lib/i18n.js';
@@ -51,21 +52,24 @@ function photo(section) {
       </figure>`;
 }
 
-const withPhoto = (title, section) => [photo(section), `
-      <div class="block__text">${title}${prose(section)}</div>`];
+const withPhoto = (title, section, text) => [photo(section), `
+      <div class="block__text">${title}${text}</div>`];
 
 /** name in JSON → what is in the section */
 const TEMPLATES = {
-  'photo-right': (title, section) => withPhoto(title, section).reverse().join(''),
-  'photo-left': (title, section) => withPhoto(title, section).join(''),
+  'photo-right': (title, section, text) => withPhoto(title, section, text).reverse().join(''),
+  'photo-left': (title, section, text) => withPhoto(title, section, text).join(''),
   photo: (title, section) => title + photo(section),
-  text: (title, section) => title + prose(section),
+  text: (title, section, text) => title + text,
 
   cards: (title, section) => title + list('ul', section, 'cards', (card) => `
         <li class="card"${listItem(card)}>${part('h3', card, 'title')}${part('p', card, 'text')}</li>`, 'block__grid cards'),
 
   steps: (title, section) => title + list('ol', section, 'steps', (step, i) => `
         <li class="step"${listItem(step)}><span class="step__number" aria-hidden="true">${i + 1}</span>${part('h3', step, 'title')}${part('p', step, 'text')}</li>`, 'block__grid steps'),
+
+  goals: (title, section) => title + list('ul', section, 'goals', (goal) => `
+        <li class="goal"${listItem(goal)}>${part('h3', goal, 'title')}${part('p', goal, 'text')}</li>`, 'goals'),
 
   people: (title, section) => title + list('ul', section, 'people', (person) => `
         <li class="person"${listItem(person)}>
@@ -92,14 +96,13 @@ const TEMPLATES = {
       </figure>`,
 };
 
-/** `kind`: the class of its place, "section" on "O projektu", "article__section" in a news. */
-export function sectionHtml(section, kind = 'section') {
-  const title = heading(section);
+/** `kind`: the class of its place, "section" on "O projektu", "article__section" in a news, "brief" on the home page. */
+export function sectionHtml(section, kind = 'section', { title = heading(section), text = prose(section) } = {}) {
   const size = PHOTO_SIZES[section.template] && section.photo && Number(section.photoSize);
   return `
   <section class="${kind} block block--${escapeHtml(section.template)}${size ? ' block--sized' : ''}"${size ? ` style="--photo-size: ${size}%"` : ''}${listItem(section)}>
     <div class="container">
-      ${TEMPLATES[section.template]?.(title, section) ?? ''}
+      ${TEMPLATES[section.template]?.(title, section, text) ?? ''}
     </div>
   </section>`;
 }

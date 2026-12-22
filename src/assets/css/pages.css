@@ -2,30 +2,16 @@
    pages.css — sub-pages: about, news archive, article
    ========================================================================== */
 
-/* ---------- Sections in different looks: the page "O projektu" and the text of a news (sections/blocks.js) ---------- */
+/* ---------- Sections in different looks: the page "O projektu" and the text of a news (sections/blocks.js) ----------
+   Those that are also on the home page, a text with a photo and the goals, are in components.css. */
 
 .about .prose { font-size: 1.0625rem; line-height: 1.65; color: var(--ink-2); }
 .block .section-title + .prose { margin-top: 1.5rem; }
 .about .block:first-of-type .prose > p:first-child { font-size: clamp(1.15rem, 1.6vw, 1.3rem); line-height: 1.55; color: var(--ink); }   /* the page begins a little louder */
 
-/* A text and a photo */
-:is(.block--photo-right, .block--photo-left) > .container { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
-.block--photo-left > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.block__text { max-width: 38rem; }
-.block__photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(85vh, 760px); margin-inline: auto; border: 2px solid var(--ink); border-radius: var(--radius-sm); }      /* whole, in its own shape */
-.block__photo figcaption { margin-top: .6rem; font-size: .9rem; color: var(--muted); }
-
 /* Only a photo: in the middle, its caption under it */
 .block--photo .block__photo { text-align: center; }
 .section-title + .block__photo { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
-
-/* A photo made smaller or larger in the editor: --photo-size of the width of the section (blocks.js); on a phone as large as it fits */
-@media (min-width: 821px) {
-  .block--sized.block--photo-left > .container { grid-template-columns: minmax(0, var(--photo-size)) minmax(0, 1fr); }
-  .block--sized.block--photo-right > .container { grid-template-columns: minmax(0, 1fr) minmax(0, var(--photo-size)); }
-  .block--sized.block--photo .block__photo { width: var(--photo-size); margin-inline: auto; }
-  .block--sized .block__photo img { width: 100%; max-height: none; }
-}
 
 /* Only text: on "O projektu" the title on the left, the text beside it */
 .about .block--text > .container:has(> .section-title) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.5rem clamp(2rem, 6vw, 5rem); }
@@ -36,7 +22,7 @@
 .block__grid { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(1rem, 1.7vw, 1.4rem); margin: 0; padding: 0; list-style: none; }
 @media (min-width: 701px) { .block__grid { --columns: 2; } }
 @media (min-width: 981px) { .block__grid:has(> :nth-child(3)):not(:has(> :nth-child(4):last-child)) { --columns: 3; } }
-.section-title + :is(.block__grid, .numbers, .photos) { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+.section-title + :is(.block__grid, .numbers, .photos, .goals) { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
 .block__grid h3 { font-size: 1.25rem; line-height: 1.3; }
 .block__grid p { margin: 0; line-height: 1.6; color: var(--ink-2); }
 
@@ -78,7 +64,7 @@
   .steps:has(> :nth-child(4):last-child) > :nth-child(2)::after { display: none; }
 }
 @media (max-width: 820px) {
-  :is(.block--photo-right, .block--photo-left) > .container, .about .block--text > .container:has(> .section-title) { grid-template-columns: 1fr; }
+  .about .block--text > .container:has(> .section-title) { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
   .steps { row-gap: 0; }

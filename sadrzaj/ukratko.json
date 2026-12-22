@@ -1,0 +1,13 @@
+{
+  "sections": [
+    {
+      "template": "photo-right",
+      "text": {
+        "hr": "Lorem Ipsum jednostavno je lažni tekst tiskarske i slovne industrije. Lorem Ipsum je standardni lažni tekst u industriji još od 1966., kada su dizajneri u Letrasetu i James Mosley, knjižničar u St Bride Printing Library u Londonu, uzeli Ciceronov prijevod iz 1914. i šifrirali ga kako bi napravili lažni tekst za Letrasetove stranice Body Type. Preživio je ne samo mnoga desetljeća, nego i skok u elektronički slog, ostajući u biti nepromijenjen.",
+        "en": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged."
+      },
+      "photo": "sadrzaj/datoteke/1m4kbzk17b.webp",
+      "photoSize": 30
+    }
+  ]
+}

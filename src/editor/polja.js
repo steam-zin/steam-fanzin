@@ -9,7 +9,7 @@
 //   month, date, url, choice (options), color, presets
 //   categories, phase                   the categories of a news; the phase is chosen with them
 //   lines                               a list, each in its own line
-//   image (maxSize, name, photo: kept as JPG, part: the key of its part)
+//   image (maxSize, kind: those of the same kind are first in the gallery, photo: kept as JPG, part: the key of its part)
 //   part (image, ratio, initial, help)  which part of the picture is seen in a box of that shape, and how much larger: "50% 30% 1.6"
 //   list  (one, title, fields, create, summary, thumb, add, addEmpty, addImages, addFiles, templates: sekcije.js)
 //   years                               the school years of a partner, with its people in each
@@ -20,13 +20,13 @@ import { CONTENT_FILES } from '../assets/js/lib/content.js';
 import { anyItem } from '../assets/js/lib/edit.js';
 import { thisSchoolYear } from '../assets/js/lib/news-file.js';
 import { tr } from './jezik.js';
-import { NEWS_LOOKS, TEMPLATES, sectionsField } from './sekcije.js';
+import { BRIEF_LOOKS, NEWS_LOOKS, TEMPLATES, sectionsField } from './sekcije.js';
 
 const FIELD_OPTIONS = [['S', 'S – Znanost'], ['T', 'T – Tehnologija'], ['E', 'E – Inženjerstvo'], ['A', 'A – Umjetnost'], ['M', 'M – Matematika']];
 const thisMonth = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
 
 const PICTURE_KINDS = [['illustration', 'Ilustracija'], ['photo', 'Fotografija']];
-const PICTURE = { maxSize: 1000, name: 'slika' };
+const PICTURE = { maxSize: 1000, kind: 'slika' };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((n) => 'abcdefghijklmnopqrstuvwxyz0123456789'[n % 36]).join('');
 /** Written by hand, the same in the journal and in "Tijek". */
 const ISSUE_NAME = [
@@ -45,7 +45,7 @@ const PARTS = [
         { key: 'published', label: 'Kad je izašao', type: 'both', optional: true },
         { key: 'pages', label: 'Broj stranica', type: 'number', optional: true },
         { key: 'copies', label: 'Naklada', type: 'number', optional: true },
-        { key: 'cover', label: 'Naslovnica|broj', type: 'image', required: true, maxSize: 1200, name: 'naslovnica' },
+        { key: 'cover', label: 'Naslovnica|broj', type: 'image', required: true, maxSize: 1200, kind: 'naslovnica' },
         { key: 'link', label: 'Poveznica za čitanje', type: 'url', required: true },
         {
           key: 'articles', type: 'list', one: 'Rad', add: 'Dodaj rad',
@@ -105,14 +105,17 @@ const PARTS = [
     }],
   },
   {
+    file: CONTENT_FILES.brief, name: 'Ukratko o projektu', page: 'index.html', target: '#projekt',
+    fields: [sectionsField(BRIEF_LOOKS, { text: { type: 'bothLong' } })],
+  },
+  {
     file: CONTENT_FILES.goals, name: 'Ciljevi', page: 'index.html', target: '#ciljevi',
     fields: [{
       key: '', type: 'list', one: 'Cilj', add: 'Dodaj cilj',
-      create: () => ({ title: { hr: '', en: '' }, text: { hr: '', en: '' }, image: '' }),
+      create: () => ({ title: { hr: '', en: '' }, text: { hr: '', en: '' } }),
       fields: [
         { key: 'title', label: 'Naslov', required: true, type: 'both' },
         { key: 'text', label: 'Tekst', type: 'bothLong' },
-        { key: 'image', label: 'Sličica', required: true, type: 'image', maxSize: 480, name: 'cilj' },
       ],
     }],
   },
@@ -128,7 +131,7 @@ const PARTS = [
       create: () => ({ id: '', name: '', logo: '', years: [{ schoolYear: thisSchoolYear() }] }),
       fields: [
         { key: 'name', label: 'Naziv', required: true, type: 'text' },
-        { key: 'logo', label: 'Logotip', required: true, type: 'image', maxSize: 800, name: 'logo', wide: 'wide' },
+        { key: 'logo', label: 'Logotip', required: true, type: 'image', maxSize: 800, kind: 'logo', wide: 'wide' },
         { key: 'years', title: 'Školska godina', type: 'years', required: true, hint: 'Svaka osoba u svoj red.' },
       ],
     }],
@@ -169,13 +172,13 @@ export const NEWS_FIELDS = [
   { key: 'categories', title: 'Kategorije', label: 'Kategorija', one: 'Kategorija', type: 'categories', required: true },
   { key: 'phase', label: 'Faza časopisa', type: 'phase' },
   { key: 'author', label: 'Ime autora', type: 'text' },
-  { key: 'image', label: 'Naslovna fotografija', type: 'image', maxSize: 1920, name: 'naslovna', photo: true, part: 'imagePart' },
+  { key: 'image', label: 'Naslovna fotografija', type: 'image', maxSize: 1920, kind: 'naslovna', photo: true, part: 'imagePart' },
   { key: 'imagePart', title: 'Dio slike', type: 'part', optional: true, image: 'image', ratio: 16 / 10, help: 'Povucite okvir na dio slike koji se vidi u bloku vijesti.' },
   sectionsField(NEWS_LOOKS),
   {
     key: 'gallery', type: 'list', title: 'Fotogalerija', one: 'Fotografija', add: 'Dodaj fotografije',
-    addImages: { maxSize: 1920, name: 'foto', photo: true },
-    fields: [{ key: '', label: 'Fotografija', type: 'image', maxSize: 1920, name: 'foto', photo: true }],
+    addImages: { maxSize: 1920, kind: 'foto', photo: true },
+    fields: [{ key: '', label: 'Fotografija', type: 'image', maxSize: 1920, kind: 'foto', photo: true }],
   },
   {
     key: 'documents', type: 'list', title: 'Dokumenti', one: 'Dokument', add: 'Dodaj dokument', addFiles: true,
@@ -185,7 +188,7 @@ export const NEWS_FIELDS = [
 /** Groups of tekstovi.json by the first word of the key; page and target are where they are seen. */
 export const TEXT_GROUPS = [
   { id: 'nav', title: 'Izbornik', page: 'index.html', target: '#main' },
-  { id: 'hero', title: 'Prvi ekran', page: 'index.html', target: '#main' },
+  { id: 'about', title: 'Ukratko o projektu', page: 'index.html', target: '#projekt' },
   { id: 'goals', title: 'Ciljevi', page: 'index.html', target: '#ciljevi' },
   { id: 'news', title: 'Vijesti', page: 'news.html', target: '#main' },
   { id: 'article', title: 'Stranica jedne vijesti', page: 'article.html', target: '#main' },
