@@ -84,7 +84,7 @@ function stackOf(values) {
  * so there it has every issue, also without a number; visitors see the last ones that fit (`total` counts all).
  */
 function shelfChart(issues, { id, values, total }) {
-  const all = issues.map((issue, i) => ({ issue, name: issueName(issue), mark: coverMark(issues, i), value: values[i] }));
+  const all = issues.map((issue, i) => ({ issue, name: issueName(issue), mark: coverMark(issue), value: values[i] }));
   const shown = isEditing() ? all : all.filter(({ value }) => value != null).slice(-MAX_ISSUES);
   const draw = id === 'pages' ? book : stackOf(shown.map(({ value }) => value));
   const short = (name) => (shown.length > 5 ? name.match(/\d+/)?.[0] ?? name : name);   // "Broj 12" → "12" once there are many

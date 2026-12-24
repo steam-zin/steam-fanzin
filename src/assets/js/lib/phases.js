@@ -1,20 +1,21 @@
 // "Tijek": the phases of making each issue, from sadrzaj/tijek.json, the oldest first:
 //
-//   [{ id, title: { hr: 'Broj 3', en }, schoolYear: '2026./2027.', phases: [{ title, text, start, end }] }]
+//   [{ id, number: 3, schoolYear: '2026./2027.', phases: [{ title, text, start, end }] }]
 //
-// The name and the school year are written by hand, and don't depend on the issues that are out (journal.js).
+// The number and the school year are entered by hand, and don't depend on the issues that are out (journal.js).
 // Phases are added one by one, as the work on an issue goes on. `start` and `end` are months ("2026-11");
 // a phase without `end` is in progress until it gets one.
 //
 // A news is linked to a phase by name: `faza: "Broj 3 2026./2027.: Informacijska pismenost"` in vijest.md.
 // Used by the website, the editor and the build (Node).
 
+import { issueTitle } from './journal.js';
 import { slugify } from './news-file.js';
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** "Broj 3 2026./2027." */
-export const entryName = (entry) => [entry.title?.hr, entry.schoolYear].filter(Boolean).join(' ');
+export const entryName = (entry) => [issueTitle(entry)?.hr, entry.schoolYear].filter(Boolean).join(' ');
 export const phaseName = (entry, phase) => `${entryName(entry)}: ${phase.title?.hr ?? ''}`;
 const idOf = (text) => slugify(text, 300);
 export const phaseId = (entry, phase) => idOf(phaseName(entry, phase));
@@ -56,10 +57,10 @@ export function phasePeriod({ start, end }, language = 'hr') {
 export function checkTimeline(timeline, say) {
   const entries = new Set();
   timeline.forEach((entry, i) => {
-    const name = entry.title?.hr?.trim();
+    const name = issueTitle(entry)?.hr;
     const where = name ? `tijek "${entryName(entry)}"` : `${i + 1}. tijek`;
-    if (!name) say(`${where}: nedostaje naziv.`, `${i}/title`);
-    else if (entries.has(idOf(entryName(entry)))) say(`${where} već postoji.`, `${i}/title`);
+    if (!name) say(`${where}: nedostaje broj časopisa.`, `${i}/number`);
+    else if (entries.has(idOf(entryName(entry)))) say(`${where} već postoji.`, `${i}/number`);
     entries.add(idOf(entryName(entry)));
     if (!Array.isArray(entry.phases)) { say(`${where}: "phases" mora biti popis u uglatim zagradama [ ].`); return; }
 

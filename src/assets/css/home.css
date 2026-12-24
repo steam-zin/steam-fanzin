@@ -111,7 +111,7 @@ html:not(.at-section) site-header[page="home"] .site-header:not(.is-scrolled, .i
 }
 .issue-tab img { width: 40px; border-radius: 4px; }
 .issue-tab__blank { width: 40px; height: 57px; border-radius: 4px; background: var(--line); }
-.issue-tab span { display: grid; line-height: 1.3; }
+.issue-tab > span { display: grid; line-height: 1.3; }
 .issue-tab strong { font: 700 1rem/1.3 var(--font); color: var(--ink); }
 .issue-tab:hover, .issue-tab[aria-selected="true"] { border-color: var(--ink); }
 .issue-tab[aria-selected="true"] { background: var(--brand-soft); }

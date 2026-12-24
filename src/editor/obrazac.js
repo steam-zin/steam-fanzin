@@ -4,7 +4,7 @@
 // Every field writes straight into the content it was made for and calls `form.changed()`.
 // Adding, removing and moving items redraws the card (`form.redraw()`).
 
-import { SCHOOL_YEAR } from '../assets/js/lib/journal.js';
+import { FIRST_SCHOOL_YEAR, SCHOOL_YEAR } from '../assets/js/lib/journal.js';
 import { CATEGORY_COLORS, MAGAZINE_CATEGORY, categoryId, isCategory, thisSchoolYear } from '../assets/js/lib/news-file.js';
 import { allPhases, entryName } from '../assets/js/lib/phases.js';
 import { $, $$, sign } from './common.js';
@@ -108,12 +108,12 @@ const monthNames = () => Array.from({ length: 12 }, (_, i) => new Date(2026, i, 
 /** One per line → a list without the empty ones. */
 const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
-/** "2026./2027.", "2025./2026."…: every school year from the first one that the content knows to this one. */
-function schoolYears(form) {
+/** "2026./2027.", "2025./2026."…: every school year of the journal to this one, or to a later one that the content knows; `next`: and one more. */
+function schoolYears(form, { next = false } = {}) {
   const known = [...form.issues(), ...form.timeline(), ...form.partners().flatMap((partner) => partner.years ?? [])]
     .map(({ schoolYear }) => schoolYear).filter((year) => SCHOOL_YEAR.test(year ?? ''));
-  const starts = [...known, thisSchoolYear()].map((year) => Number(year.slice(0, 4)));
-  const [first, last] = [Math.min(...starts), Math.max(...starts)];
+  const starts = [...known, FIRST_SCHOOL_YEAR, thisSchoolYear()].map((year) => Number(year.slice(0, 4)));
+  const [first, last] = [Math.min(...starts), Math.max(...starts) + (next ? 1 : 0)];
   return Array.from({ length: last - first + 1 }, (_, i) => `${last - i}./${last - i + 1}.`);
 }
 
@@ -237,6 +237,14 @@ const FIELDS = {
       field.options.map(([value, label]) => h('option', { value }, label)));
     select.value = read(owner, field.key);
     return labelled(field, select);
+  },
+
+  /** Of an issue: a click chooses it and closes the card. The next one is there too, for an issue that is being prepared. */
+  schoolYear(field, owner, form) {
+    return h('div', { class: 'looks looks--years' }, schoolYears(form, { next: true }).map((year) => h('button', {
+      type: 'button', 'aria-pressed': String(read(owner, field.key) === year),
+      onclick: () => { write(owner, field.key, year); form.changed(); form.close(); },
+    }, year)));
   },
 
   color(field, owner, form) {

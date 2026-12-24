@@ -566,7 +566,7 @@ export function createCanvas(frame, editor) {
     close();
     const current = $('.is-current[data-item]', element);          // the illustration that is shown now
     if (current) openItem(valueAt(current.dataset.item));
-    openCard(places, element);
+    openCard(places, element.closest('[role="tab"]') ?? element);          // under a tab, not over it
   }
 
   const take = (event) => { event.preventDefault(); event.stopPropagation(); };

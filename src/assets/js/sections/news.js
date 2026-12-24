@@ -7,6 +7,7 @@ import { escapeHtml, formatDate, partStyle, readingMinutes } from '../lib/format
 import { allCategories, isIn } from '../lib/taxonomy.js';
 import { MAGAZINE_CATEGORY } from '../lib/news-file.js';
 import { HILLS } from '../lib/hills.js';
+import { issueTitle } from '../lib/journal.js';
 import { allPhases } from '../lib/phases.js';
 import { publicPageUrl, siteUrl } from '../lib/paths.js';
 import { addButton, edit, isEditing, languageRow, listItem, newsMark, tell, textOf } from '../lib/edit.js';
@@ -211,7 +212,7 @@ export function archiveParts(news, timeline, state, known = []) {
     years: `<option value="all">${escapeHtml(t('news.allYears'))}</option>`
       + years.map((y) => `<option value="${y}" ${state.year === y ? 'selected' : ''}>${y}</option>`).join(''),
     phases: `<option value="">${escapeHtml(t('news.allPhases'))}</option>`
-      + [...phases].map(([entry, list]) => `<optgroup label="${escapeHtml([localize(entry.title), entry.schoolYear].filter(Boolean).join(' '))}">${
+      + [...phases].map(([entry, list]) => `<optgroup label="${escapeHtml([localize(issueTitle(entry)), entry.schoolYear].filter(Boolean).join(' '))}">${
         list.map(({ id, phase }) => `<option value="${id}" ${state.phase === id ? 'selected' : ''}>${escapeHtml(localize(phase.title))}</option>`).join('')}</optgroup>`).join(''),
     hidePhases: !phases.size || (state.category !== MAGAZINE_CATEGORY && !state.phase),        // a chosen one stays with every category
     featured: featured ? newsCard(featured, { variant: 'wide' }) : '',

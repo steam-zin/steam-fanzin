@@ -8,8 +8,9 @@ import { escapeHtml } from '../lib/format.js';
 import { phaseId, phasePeriod, phaseState } from '../lib/phases.js';
 import { newestFirst } from '../lib/journal.js';
 import { siteUrl } from '../lib/paths.js';
-import { addButton, edit, listItem, textOf } from '../lib/edit.js';
+import { addButton, edit, listItem } from '../lib/edit.js';
 import { setHtml } from '../lib/dom.js';
+import { tabName } from './issues.js';
 
 const CHECK = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m3 9.5 4 4 8-9"/></svg>';
 
@@ -56,13 +57,12 @@ export function activitiesHtml(timeline, id, news) {
   if (!current) return addButton([timeline, '']);
   // In the editor one that is empty, or isn't on the site yet, can be removed
   const tools = (entry) => (entry.isNew || !entry.phases.length ? listItem(entry) : '');
-  const mark = (entry, key) => (entry === current ? edit([entry, key]) : '');            // a click on another one opens it
   const layout = cardLayout(current.phases.length);
   return `
       <div class="year-tabs" role="tablist" aria-label="${escapeHtml(t('issues.choose'))}">
         ${newestFirst(timeline).map((entry) => `
           <button type="button" role="tab" data-entry="${escapeHtml(entry.id)}" aria-selected="${entry === current}"${tools(entry)}>
-            <strong${mark(entry, 'title')}>${escapeHtml(textOf(entry.title, localize))}</strong> <span${mark(entry, 'schoolYear')}>${escapeHtml(entry.schoolYear ?? '')}</span>
+            <strong>${tabName(entry, entry === current)}</strong> <span${entry === current ? edit([entry, 'schoolYear']) : ''}>${escapeHtml(entry.schoolYear ?? '')}</span>
           </button>`).join('')}${addButton([timeline, ''])}
       </div>
       ${current.phases.length

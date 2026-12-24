@@ -1,5 +1,6 @@
 // The issues of the journal (sadrzaj/casopis.json), from the first one, and the partners of the project;
-// everything that can be computed from them is here. An issue and its timeline (phases.js) don't depend on each other.
+// everything that can be computed from them is here. An issue and its timeline (phases.js) don't depend on each other,
+// but both have a number and a school year: { number: 3, schoolYear: '2026./2027.' }
 
 export const STEAM = ['S', 'T', 'E', 'A', 'M'];
 export const PICTURE_KINDS = ['illustration', 'photo'];
@@ -13,8 +14,19 @@ export const personKey = (name) => String(name ?? '').split(',')[0].split(/\s+/)
 /** The pictures that can be shown: somebody can also be named without one. */
 export const picturesOf = (issue) => (issue.pictures ?? []).filter(({ image }) => image);
 
-/** "02/02", as on the cover: which issue it is / in which school year of the journal. */
-export const coverMark = (issues, i) => [i + 1, new Set(issues.slice(0, i + 1).map((issue) => issue.schoolYear)).size].map((number) => String(number).padStart(2, '0')).join('/');
+/** "2026./2027." */
+export const SCHOOL_YEAR = /^\d{4}\.\/\d{4}\.$/;
+export const FIRST_SCHOOL_YEAR = '2024./2025.';       // of the journal
+const startOf = (schoolYear) => (SCHOOL_YEAR.test(schoolYear ?? '') ? Number(schoolYear.slice(0, 4)) : NaN);
+
+/** The word before the number. Not in tekstovi.json: the Croatian name is also a part of the address of a phase (phases.js). */
+export const ISSUE = { hr: 'Broj', en: 'Issue' };
+/** { hr: 'Broj 3', en: 'Issue 3' }; null: it has no number yet. */
+export const issueTitle = ({ number }) => (number ? { hr: `${ISSUE.hr} ${number}`, en: `${ISSUE.en} ${number}` } : null);
+
+/** "03/03", as on the cover: the number of the issue / which school year of the journal it is. In the editor "––" for what isn't known yet. */
+export const coverMark = ({ number, schoolYear }) => [number, startOf(schoolYear) - startOf(FIRST_SCHOOL_YEAR) + 1]
+  .map((part) => (part ? String(part).padStart(2, '0') : '––')).join('/');
 
 /**
  * All the numbers of the issues for "Brojke": { <id>: { id, values, total } }; values has one number per issue
@@ -36,8 +48,6 @@ export function numbersOf(issues) {
 // ---------- Partners (sadrzaj/partneri.json) -----------------------------------------------
 // A partner is a partner of the project in some school years, with the journal or without it:
 //   { id, name, logo, wide, years: [{ schoolYear: '2025./2026.', people: ['prof. dr. sc. …'] }] }
-
-export const SCHOOL_YEAR = /^\d{4}\.\/\d{4}\.$/;
 
 const yearsOf = (partner) => (partner.years ?? []).map(({ schoolYear }) => schoolYear);
 
@@ -70,15 +80,17 @@ export function partnersIn(partners, schoolYear) {
 /** Mistakes in the issues, in plain words for the person who edits them. `say(message, place)`: place = where in the file. */
 export function checkIssues(issues, { fileExists, say }) {
   issues.forEach((issue, i) => {
-    const name = issue.title?.hr?.trim();
+    const name = issueTitle(issue)?.hr;
     const where = name ? `broj "${name}"` : `${i + 1}. broj`;
     const missing = (what, key) => say(`${where}: nedostaje ${what}.`, `${i}/${key}`);
-    if (!name) missing('naziv', 'title');
+    if (!name) missing('broj časopisa', 'number');
+    if (!issue.schoolYear) missing('školska godina', 'schoolYear');
+    else if (!SCHOOL_YEAR.test(issue.schoolYear)) say(`${where}: školska godina "${issue.schoolYear}" mora biti u obliku 2025./2026.`, `${i}/schoolYear`);
     if (!issue.cover) missing('naslovnica', 'cover');
     else if (!fileExists(issue.cover)) say(`${where}: datoteka ${issue.cover} ne postoji.`, `${i}/cover`);
     if (!issue.link) missing('poveznica za čitanje', 'link');
     else if (!/^https?:\/\/\S+$/.test(issue.link)) say(`${where}: poveznica za čitanje ("link") mora počinjati s https://`, `${i}/link`);
-    for (const [key, what] of [['pages', 'broj stranica'], ['copies', 'naklada']]) if (issue[key] != null && !(Number.isInteger(issue[key]) && issue[key] > 0)) say(`${where}: ${what} ("${key}") mora biti broj bez navodnika, npr. 120.`, `${i}/${key}`);
+    for (const [key, what] of [['number', 'broj časopisa'], ['pages', 'broj stranica'], ['copies', 'naklada']]) if (issue[key] != null && issue[key] !== '' && !(Number.isInteger(issue[key]) && issue[key] > 0)) say(`${where}: ${what} ("${key}") mora biti broj bez navodnika, npr. 120.`, `${i}/${key}`);
     for (const key of ['articles', 'pictures']) if (issue[key] != null && !Array.isArray(issue[key])) { say(`${where}: "${key}" mora biti popis u uglatim zagradama [ ].`); return; }
 
     (issue.articles ?? []).forEach((article, n) => {

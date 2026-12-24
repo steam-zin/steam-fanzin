@@ -58,7 +58,7 @@ export const ENGLISH = {
   'YouTube video': 'YouTube video', 'Adresa YouTube videa': 'Address of the YouTube video', 'U redu': 'OK',
 
   // Fields: an issue and its timeline
-  'Objavi novi broj': 'Publish a new issue', 'Novi broj': 'New issue', 'Naziv broja': 'Name of the issue', 'Školska godina': 'School year',
+  'Objavi novi broj': 'Publish a new issue', 'Novi broj': 'New issue', 'Broj časopisa': 'Number of the issue', 'Školska godina': 'School year',
   'Faza': 'Phase', 'Dodaj fazu': 'Add phase', 'Naziv faze': 'Phase name', 'Opis': 'Description', 'Početak': 'Start', 'Kraj': 'End', 'još traje': 'still going on', 'mjesec': 'month', 'godina': 'year',
   'Poveznica za čitanje': 'Link for reading', 'Naslovnica|broj': 'Cover', 'Kad je izašao': 'When it was published', 'Broj stranica': 'Number of pages', 'Naklada': 'Print run',
   'Rad': 'Paper', 'Dodaj rad': 'Add paper', 'Naslov rada': 'Title of the paper', 'Autor': 'Author', 'Ime i prezime': 'Full name', 'Područje': 'Field',
@@ -110,7 +110,7 @@ const THINGS = {
   cilj: 'goal', odjeljak: 'section', partner: 'partner', rad: 'paper', ilustracija: 'illustration', osoba: 'person', citat: 'quote', faza: 'phase', kategorija: 'category', broj: 'issue', tijek: 'timeline', 'društvena mreža': 'social network',
   naslov: 'the title', naziv: 'the name', slika: 'the image', fotografija: 'the photo', tekst: 'the text', 'sadržaj kartica': 'the content of the cards', 'sadržaj koraka': 'the content of the steps', 'sadržaj ciljeva': 'the content of the goals',
   osobe: 'people', 'ime osobe': 'the name of the person', brojke: 'numbers', 'broj (podatak)': 'the number', 'školska godina': 'the school year', fotografije: 'photos', 'hrvatski naziv': 'the Croatian name', 'engleski naziv': 'the English name', 'ime autora': 'the name of the author', ime: 'the name',
-  naslovnica: 'the cover', 'poveznica za čitanje': 'the link for reading', 'broj stranica': 'the number of pages', naklada: 'the print run',
+  naslovnica: 'the cover', 'poveznica za čitanje': 'the link for reading', 'broj časopisa': 'the number of the issue', 'broj stranica': 'the number of pages', naklada: 'the print run',
 };
 const where = (text) => (text.match(/(?:[^",:]|"[^"]*"(?![^,:]))+/g) ?? [text]).map((part) => part.trim()).map((part) => {
   const [, number, thing, name] = part.match(/^(?:(\d+)\. )?([\p{L} ]+?)(?: "(.*)")?$/u) ?? [];

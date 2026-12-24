@@ -76,12 +76,6 @@ export async function translateElements(elements, { from = 'hr', to = 'en', ...n
   }));
 }
 
-/** "Broj 3" ↔ "Issue 3": the service would write "Number 3". */
-export function translatedName(text, to) {
-  const [, number] = text.trim().match(/^(?:Broj|Issue) (\d+)\.?$/i) ?? [];
-  return number && `${to === 'en' ? 'Issue' : 'Broj'} ${number}`;
-}
-
 /** Plain texts → their translations, in the same order. */
 export async function translateTexts(texts, options) {
   const elements = texts.map((text) => Object.assign(document.createElement('p'), { textContent: text }));

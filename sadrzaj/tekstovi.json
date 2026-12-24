@@ -40,8 +40,6 @@
   "issues.role.photo": { "hr": "fotografija", "en": "photography" },
   "issues.role.illustration": { "hr": "ilustracija", "en": "illustration" },
   "issues.contributors": { "hr": "Ilustracije i fotografije", "en": "Illustrations and photos" },
-  "issues.pages": { "hr": "stranica", "en": "pages" },
-  "issues.pagesFew": { "hr": "stranice", "en": "pages" },
   "activities.title": { "hr": "Tijek", "en": "Timeline" },
   "activities.done": { "hr": "Završeno", "en": "Completed" },
   "activities.active": { "hr": "U tijeku", "en": "In progress" },

@@ -9,7 +9,7 @@
 
 import { CONTENT_FILES, UPLOADS_FOLDER, checkContent, checkSections, isContentFile, prettyJson, siteData } from '../assets/js/lib/content.js';
 import { CATEGORY_COLORS, MAGAZINE_CATEGORY, REMOVED_NEWS, automaticColor, categoryId, categoryKey, isCategory, isRemovedNews, slugify, thisSchoolYear } from '../assets/js/lib/news-file.js';
-import { newestFirst, personKey } from '../assets/js/lib/journal.js';
+import { issueTitle, newestFirst, personKey } from '../assets/js/lib/journal.js';
 import { getLanguage } from '../assets/js/lib/i18n.js';
 import { allPhases, matchPhase } from '../assets/js/lib/phases.js';
 import { renderInline, renderMarkdown } from '../assets/js/lib/markdown.js';
@@ -23,7 +23,7 @@ import { articleDifference, canonical, differences, merge, textDifference } from
 import { fieldElement, h, write } from './obrazac.js';
 import { createCanvas } from './platno.js';
 import { ISSUE_KEYS, TEXT_GROUPS, fieldAt, fieldsOf, partsOf } from './polja.js';
-import { quotes, translateElements, translateTexts, translatedName } from './prijevod.js';
+import { quotes, translateElements, translateTexts } from './prijevod.js';
 import { inLook, lookName, tidySections } from './sekcije.js';
 import { toMarkdown } from './tekst.js';
 import { emptyNews, folderOf, fromSite, idOf, inNewsFolder, isEmptyNews, isNewsFile, newId, newsKey, newsText, readNews, toSite } from './vijesti.js';
@@ -552,8 +552,6 @@ const names = () => ({
 
 /** A text of the site; **word** stays bold. */
 async function translated(text, from, to) {
-  const name = translatedName(text, to);
-  if (name) return name;
   const element = h('p');
   element.innerHTML = renderInline(text);
   await translateElements([element], { from, to, ...names() });
@@ -790,7 +788,8 @@ function partShown(place, value) {
 const short = (text) => (text.length > 70 ? `${text.slice(0, 70).replace(/\s\S*$/, '')}…` : text);
 const nameOf = (item) => {
   if (item === null || typeof item !== 'object') return String(item ?? '');
-  if (item.schoolYear && !item.title) return short([item.schoolYear, item.people?.join(', ')].filter(Boolean).join(': '));      // of a partner
+  if (item.articles || item.phases) return inLanguage(issueTitle(item));                       // an issue, in the journal or in "Tijek"
+  if (item.schoolYear) return short([item.schoolYear, item.people?.join(', ')].filter(Boolean).join(': '));      // of a partner
   const value = [item.title, item.name, item.label, item.quote, item.author, item.text, item].find((part) => part && (typeof part === 'string' || part.hr || part.en)) ?? lookName(item.template);
   return short(typeof value === 'string' ? value : inLanguage(value));
 };
@@ -1113,10 +1112,26 @@ function peopleToPartners(set, partners) {
   for (const issue of issues) delete issue.partners;
 }
 
+/**
+ * Drafts and files from before 24 December 2026 have the name of an issue ("Broj 3", "Issue 3") and a school year
+ * that was typed; now only the number is kept, and the year is chosen. `set`: as above, changed in place.
+ */
+function namesToNumbers(set) {
+  for (const file of [CONTENT_FILES.issues, CONTENT_FILES.timeline]) {
+    if (!set[file]) continue;
+    set[file] = set[file].map((issue) => {
+      if (!('title' in issue)) return issue;
+      const { id, title, schoolYear, ...rest } = issue;
+      const start = Number(schoolYear?.match(/\d{4}/)?.[0]);
+      return { id, number: Number(`${title?.hr} ${title?.en}`.match(/\d+/)?.[0]) || '', schoolYear: start ? `${start}./${start + 1}.` : '', ...rest };
+    });
+  }
+}
+
 /** Puts my changes over what is published. Somebody may have published something since. */
 function takeChanges(draft) {
   const { files: changes = {}, bases: before = {} } = draft;
-  for (const set of [changes, before]) peopleToPartners(set, published[CONTENT_FILES.partners]);
+  for (const set of [changes, before]) { namesToNumbers(set); peopleToPartners(set, published[CONTENT_FILES.partners]); }
   // The content first: news are tied to the phases in it
   for (const file of Object.keys(changes).sort((a, b) => isNewsFile(a) - isNewsFile(b))) {
     const mine = converted(file, changes[file]);
@@ -1327,10 +1342,10 @@ async function load(list) {
       else if (isContentFile(json)) found.set(json, JSON.parse(await blob.text()));
     }
   }
-  for (const [file, content] of found) { const now = converted(file, content); if (now) found.set(file, now); else found.delete(file); }
   const set = Object.fromEntries(found);
+  namesToNumbers(set);
   peopleToPartners(set, files[CONTENT_FILES.partners]);
-  for (const [file, content] of Object.entries(set)) found.set(file, content);
+  for (const [file, content] of Object.entries(set)) { const now = converted(file, content); if (now) found.set(file, now); else found.delete(file); }
   const removedNews = texts.filter(([, text]) => isRemovedNews(text)).map(([id]) => `${id}.md`);
   for (const [id, text] of texts) if (!removedNews.includes(`${id}.md`)) found.set(`${id}.md`, readNews(id, text, [...timeline(), ...(found.get(CONTENT_FILES.timeline) ?? [])]));
   if (!found.size && !removedNews.length) throw new Error(tr('U toj datoteci nema izmjena. Odaberite onu koju ste preuzeli iz Editora.'));

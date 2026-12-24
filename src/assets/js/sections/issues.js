@@ -5,15 +5,20 @@ import { loadIssues, renderLive } from '../lib/data.js';
 import { t, localize } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { FIELDS, fieldLabel } from '../lib/taxonomy.js';
-import { newestFirst, personKey } from '../lib/journal.js';
+import { ISSUE, coverMark, issueTitle, newestFirst, personKey } from '../lib/journal.js';
 import { siteUrl } from '../lib/paths.js';
 import { addButton, edit, isEditing, linkMark, listItem, tell, textOf } from '../lib/edit.js';
 import { setHtml } from '../lib/dom.js';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** "Broj 2"; in the editor a new one may not have a name yet. */
-export const issueName = (issue) => localize(issue.title) || (isEditing() ? tell('Novi broj') : '');
+/** "Broj 2"; in the editor a new one may not have a number yet. */
+export const issueName = (issue) => localize(issueTitle(issue)) || (isEditing() ? tell('Novi broj') : '');
+
+/** The same on a tab, here and in "Tijek". In the editor only the number of the open one is typed; a click on another one opens it. */
+export const tabName = (issue, isOpen) => (isOpen && isEditing()
+  ? `${localize(ISSUE)} <span class="issue-number"${edit([issue, 'number'])}>${issue.number ?? ''}</span>`
+  : escapeHtml(issueName(issue)));
 
 /** The whole section, the newest issue first. `animate` fades the list in after a filter is chosen. */
 export function issuesHtml(issues, { issueId, field = 'all' } = {}, animate = false) {
@@ -21,14 +26,13 @@ export function issuesHtml(issues, { issueId, field = 'all' } = {}, animate = fa
   if (!issue) return addButton([issues, '']);
   // In the editor one that has no papers, or isn't on the site yet, can be removed
   const tools = (i) => (i.isNew || !i.articles.length ? listItem(i) : '');
-  const mark = (i, key) => (i === issue ? edit([i, key]) : '');            // a click on another one opens it
   return `
       <div class="issues">
         <div class="issues__picker" role="tablist" aria-label="${escapeHtml(t('issues.choose'))}">
           ${newestFirst(issues).map((i) => `
             <button type="button" role="tab" class="issue-tab" data-issue="${escapeHtml(i.id)}" aria-selected="${i === issue}"${tools(i)}>
               ${i.cover ? `<img src="${escapeHtml(siteUrl(i.cover))}" alt="" width="40" height="57">` : '<i class="issue-tab__blank" aria-hidden="true"></i>'}
-              <span><strong${mark(i, 'title')}>${escapeHtml(textOf(i.title, localize))}</strong><span${mark(i, 'schoolYear')}>${escapeHtml(i.schoolYear ?? '')}</span></span>
+              <span><strong>${tabName(i, i === issue)}</strong><span${i === issue ? edit([i, 'schoolYear']) : ''}>${escapeHtml(i.schoolYear ?? '')}</span></span>
             </button>`).join('')}${addButton([issues, ''])}
         </div>
         ${issueTemplate(issue, field, animate)}
@@ -103,14 +107,6 @@ function issueTemplate(issue, activeField, animate) {
       <span class="toc__page">${article.page || isEditing() ? `${escapeHtml(t('issues.page'))} <span${edit([article, 'page'])}>${article.page ?? ''}</span>` : ''}</span>
     </li>`).join('');
 
-  // "116 stranica", "102 stranice"
-  const pages = t(new Intl.PluralRules('hr').select(issue.pages ?? 0) === 'few' ? 'issues.pagesFew' : 'issues.pages');
-  const editing = isEditing();
-  const facts = [
-    (issue.published || editing) && `<span${edit([issue, 'published'])}>${escapeHtml(textOf(issue.published, localize))}</span>`,
-    (issue.pages || editing) && `<span${edit([issue, 'pages'])}>${issue.pages ?? ''}</span>${issue.pages ? ` ${escapeHtml(pages)}` : ''}`,
-  ].filter(Boolean).join(' · ');
-
   return `
     <article class="issue" role="tabpanel">
       <div class="issue__side">
@@ -124,8 +120,8 @@ function issueTemplate(issue, activeField, animate) {
       </div>
       <div class="issue__panel">
         <header class="issue__head">
-          <h3${edit([issue, 'title'])}>${escapeHtml(textOf(issue.title, localize))}</h3>
-          <p>${facts}</p>
+          <h3>${coverMark(issue)}</h3>
+          ${issue.published || isEditing() ? `<p${edit([issue, 'published'])}>${escapeHtml(textOf(issue.published, localize))}</p>` : ''}
         </header>
         <div class="issue__filter chip-row" role="group" aria-label="${escapeHtml(t('issues.filter'))}">
           ${filterChips(issue, activeField)}

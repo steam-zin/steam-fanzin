@@ -1,9 +1,9 @@
 [
   {
     "id": "broj-1",
-    "title": { "hr": "Broj 1", "en": "Issue 1" },
+    "number": 1,
     "schoolYear": "2024./2025.",
-    "published": { "hr": "2025.", "en": "2025" },
+    "published": { "hr": "kolovoz 2025.", "en": "August 2025" },
     "pages": 96,
     "copies": 110,
     "cover": "sadrzaj/datoteke/v150dzammm.jpg",
@@ -37,9 +37,9 @@
   },
   {
     "id": "wb5hbg",
-    "title": { "hr": "Broj 2", "en": "Issue 2" },
+    "number": 2,
     "schoolYear": "2025./2026.",
-    "published": { "hr": "srpanj 2026.", "en": "" },
+    "published": { "hr": "srpanj 2026.", "en": "July 2026" },
     "pages": 116,
     "copies": 120,
     "cover": "sadrzaj/datoteke/5irop1a3yq.webp",

@@ -1,7 +1,7 @@
 [
   {
     "id": "broj-1",
-    "title": { "hr": "Broj 1", "en": "Issue 1" },
+    "number": 1,
     "schoolYear": "2024./2025.",
     "phases": [
       {

@@ -3,7 +3,7 @@
 
 [data-edit], [data-i18n] { cursor: text; }
 [data-edit]:is(img, button, a, div, ul, header, address), :is(img, button, a, div, ul, header, address) > [data-edit]:is(img), [data-news], [data-news] a { cursor: pointer; }
-.toc__field[data-edit] { cursor: pointer; }
+.toc__field[data-edit], [data-edit$="/schoolYear"] { cursor: pointer; }
 
 :is([data-edit], [data-i18n], [data-news]):hover, .is-typing { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 3px; }
 :is(.toc__title, .issue-tab > span, .quote figcaption, .person__head > div) > :is([data-edit]:hover, .is-typing) { margin-inline: -6px; padding-inline: 6px; outline-offset: -2px; }      /* texts right under each other: their frames would overlap */
@@ -23,6 +23,20 @@
 /* An empty field says what belongs there */
 [data-edit]:empty:not(img)::before { content: attr(data-hint) !important; opacity: .5; font-weight: 500; }
 [data-edit]:empty:not(img) { min-width: 4rem; }
+
+/* "Broj 3": only the number is typed, but the frame and the click are for the whole name, like for any other text */
+.issue-number { display: inline-block; }
+.issue-number:empty:not(img) { min-width: 1.25em; }
+.issue-number[data-edit]:empty:not(img)::before { content: "––" !important; }
+.issue-number[data-edit].is-typing:empty:not(img)::before { content: "\200b" !important; }
+[role="tab"] strong:has(> .issue-number) { position: relative; }
+@media (min-width: 621px) { .year-tabs strong:has(> .issue-number) { display: inline-block; } }      /* one box, so its frame is straight */
+.issue-number:not(.is-typing)::after { content: ""; position: absolute; inset: 0; }
+.issue-number[data-edit]:is(:hover, .is-typing) { outline: none !important; }
+strong:has(> .issue-number:is(:hover, .is-typing)) { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 3px; }
+.issue-tab > span { row-gap: 5px; }      /* so the frame, as high as the cursor needs, doesn't touch the year */
+.issue-tab strong:has(> .issue-number:is(:hover, .is-typing)) { margin: -4px -6px; padding: 4px 6px; outline-offset: -2px; }
+@media (max-width: 620px) { .year-tabs strong { margin-bottom: 4px; } .year-tabs strong:has(> .issue-number) { outline-offset: 1px; } }      /* there the year is under it too */
 
 /* A category: the first click chooses it, like a tab, and then its name can be typed */
 .chip:not([aria-pressed="true"]) > [data-edit]:hover { outline: none; cursor: pointer; }

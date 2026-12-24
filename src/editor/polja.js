@@ -7,6 +7,7 @@
 //   text, both, bothLong, number        typed on the page; both = { hr, en }
 //   article                             a longer text with bold, lists…, typed on the page (tekst.js)
 //   month, date, url, choice (options), color, presets
+//   schoolYear                          one of the school years of the journal
 //   categories, phase                   the categories of a news; the phase is chosen with them
 //   lines                               a list, each in its own line
 //   image (maxSize, kind: those of the same kind are first in the gallery, photo: kept as JPG, part: the key of its part)
@@ -28,10 +29,10 @@ const thisMonth = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
 const PICTURE_KINDS = [['illustration', 'Ilustracija'], ['photo', 'Fotografija']];
 const PICTURE = { maxSize: 1000, kind: 'slika' };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((n) => 'abcdefghijklmnopqrstuvwxyz0123456789'[n % 36]).join('');
-/** Written by hand, the same in the journal and in "Tijek". */
-const ISSUE_NAME = [
-  { key: 'title', label: 'Naziv broja', type: 'both', required: true },
-  { key: 'schoolYear', label: 'Školska godina', type: 'text', optional: true },
+/** Entered by hand, the same in the journal and in "Tijek"; the name "Broj 3" and the mark "03/03" come from them (lib/journal.js). */
+const ISSUE_NUMBER = [
+  { key: 'number', label: 'Broj časopisa', type: 'number', required: true },
+  { key: 'schoolYear', title: 'Školska godina', label: 'Školska godina', type: 'schoolYear' },
 ];
 
 const PARTS = [
@@ -39,9 +40,9 @@ const PARTS = [
     file: CONTENT_FILES.issues, name: 'Časopis', page: 'index.html', target: '#casopis',
     fields: [{
       key: '', type: 'list', one: 'Broj|časopis', add: 'Objavi novi broj',
-      create: () => ({ id: newId(), title: { hr: '', en: '' }, articles: [] }),
+      create: () => ({ id: newId(), number: '', schoolYear: '', articles: [] }),
       fields: [
-        ...ISSUE_NAME,
+        ...ISSUE_NUMBER,
         { key: 'published', label: 'Kad je izašao', type: 'both', optional: true },
         { key: 'pages', label: 'Broj stranica', type: 'number', optional: true },
         { key: 'copies', label: 'Naklada', type: 'number', optional: true },
@@ -76,9 +77,9 @@ const PARTS = [
     file: CONTENT_FILES.timeline, name: 'Tijek', page: 'index.html', target: '#tijek-casopisa',
     fields: [{
       key: '', type: 'list', one: 'Broj|časopis', add: 'Novi broj',
-      create: () => ({ id: newId(), title: { hr: '', en: '' }, phases: [] }),
+      create: () => ({ id: newId(), number: '', schoolYear: '', phases: [] }),
       fields: [
-        ...ISSUE_NAME,
+        ...ISSUE_NUMBER,
         {
           key: 'phases', type: 'list', one: 'Faza', add: 'Dodaj fazu',
           create: () => ({ title: { hr: '', en: '' }, text: { hr: '', en: '' }, start: thisMonth() }),
@@ -204,7 +205,7 @@ export const TEXT_GROUPS = [
 ];
 
 /** The order in which an issue is written in casopis.json. */
-export const ISSUE_KEYS = ['id', 'title', 'schoolYear', 'published', 'pages', 'copies', 'cover', 'link', 'articles', 'pictures'];
+export const ISSUE_KEYS = ['id', 'number', 'schoolYear', 'published', 'pages', 'copies', 'cover', 'link', 'articles', 'pictures'];
 
 const inLanguage = ({ ...field }) => {
   for (const key of ['label', 'title', 'one', 'add', 'hint', 'optional']) if (typeof field[key] === 'string') field[key] = tr(field[key]);
