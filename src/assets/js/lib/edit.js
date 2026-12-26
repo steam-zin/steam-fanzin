@@ -22,7 +22,7 @@ export const isEditing = () => labels !== null;
 /** Words that are only in the editor; they are in the language of the page (src/editor/jezik.js sends their English). */
 export const tell = (text, values = {}) => (labels?.[text] ?? text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
-/** names: what is written in an empty field and on the buttons that add, { 'ciljevi.json/*' + '/title': 'Naslov' }, and the words for tell(). */
+/** names: what is written in an empty field and on the buttons that add, { 'ciljevi.json/*' + '/title': 'Naslov' } (with ? at the end: only in the empty field), and the words for tell(). */
 export function startEditing(names) { labels = names; }
 
 export function markPlaces(value, place) {
@@ -43,7 +43,7 @@ export function edit(...values) {
   const places = values.flatMap((value) => (typeof value === 'string' ? `tekstovi.json/${value}` : placesOf(value)));
   if (!places.length) return '';
   const [[owner, key]] = values;
-  const label = labels[anyItem(places[0])] ?? '';
+  const label = labels[`${anyItem(places[0])}?`] ?? labels[anyItem(places[0])] ?? '';
   const hint = owner?.[key]?.[otherLanguage()] || label;      // an empty translation shows what is to be translated
   return ` data-edit="${escapeHtml(places.join(' '))}" data-hint="${escapeHtml(hint)}" tabindex="0"`;
 }

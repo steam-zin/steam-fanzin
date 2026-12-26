@@ -1,7 +1,7 @@
 // A news item as the editor keeps it. In the content it is under "<id>.md", next to the files
 // from sadrzaj/, and its fields are described in polja.js (NEWS_FIELDS):
 //
-//   { title: { hr, en }, summary, date, categories: ['Časopis'] (their English names and colours are in kategorije.json),
+//   { title: { hr, en }, summary (only if it was added), date, categories: ['Časopis'] (their English names and colours are in kategorije.json),
 //     phase (id), author, image: 'vijesti/<id>/naslovna.jpg' (only on its card), imagePart,
 //     sections: the text, as on the page "O projektu" (sekcije.js), gallery: ['vijesti/<id>/1.jpg'], documents: [{ file, name }], demo }
 
@@ -20,7 +20,7 @@ const today = () => new Date().toLocaleDateString('sv-SE');   // YYYY-MM-DD in l
 
 /** It begins with a text, so the writing can begin at once. */
 export const emptyNews = () => ({
-  title: pair(), summary: pair(), date: today(), categories: [], phase: '', author: '',
+  title: pair(), date: today(), categories: [], phase: '', author: '',
   image: '', imagePart: '', sections: [createSection('text')], gallery: [], documents: [], demo: false,
 });
 
@@ -35,7 +35,7 @@ export const isEmptyNews = (news) => !hasContent([news.title, news.summary, news
 
 /** From data/news.json. */
 export const fromSite = (item) => ({
-  title: pair(item.title), summary: pair(item.summary), date: item.date,
+  title: pair(item.title), ...(hasContent(item.summary) && { summary: pair(item.summary) }), date: item.date,
   categories: item.categories.map(({ hr }) => hr), phase: item.phase ?? '', author: item.author ?? '',
   image: item.image ?? '', imagePart: item.imagePart ?? '', sections: item.sections ?? [], gallery: [...(item.gallery ?? [])],
   documents: (item.documents ?? []).map((doc) => ({ file: doc.url, name: doc.name })),

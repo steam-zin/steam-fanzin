@@ -121,6 +121,19 @@ h1, h2, h3 { margin: 0; font-family: var(--font); letter-spacing: -.01em; }
 .pop__row + .pop__row { border-top: 1px solid var(--line-2); }
 .pop__link { align-self: stretch; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23122' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") center / 17px no-repeat; }
 .pop .pop__strip :is(textarea, input) { display: block; overflow: hidden; padding: .55rem .75rem; border: 0; border-radius: 0; box-shadow: none; resize: none; font-size: 15px; line-height: 1.5; }
+/* A text with bold and italic words (oblikovanje.js) */
+.rich { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 2px solid var(--line-2); border-radius: 6px; background: #fff; }
+.rich:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.rich__text { min-height: 2.9em; padding: .6rem .8rem; outline: none; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.rich__text:empty::before { content: attr(data-placeholder); color: #9aa8a7; }
+.rich__tools { display: flex; align-self: end; gap: 2px; padding: 5px; }
+.rich__tools button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink); font-size: 15px; line-height: 1; }
+.rich__tools b { font-weight: 800; }
+.rich__tools button:hover { background: var(--brand-soft); }
+.rich__tools button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.pop__strip .rich { border: 0; border-radius: 0; box-shadow: none; }
+.pop__strip .rich__text { min-height: 0; padding: .55rem .75rem; font-size: 15px; line-height: 1.5; }
+.text-row .rich__text { padding: .45rem .6rem; font-size: 14px; }
 .pop__strip .both__lang { padding-top: .7rem; text-align: center; color: var(--ink); }
 
 .pop:has(.menu) { width: min(324px, calc(100vw - 20px)); padding: 1rem; }

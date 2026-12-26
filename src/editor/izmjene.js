@@ -2,7 +2,7 @@
 // differences() finds every changed value, textDifference() and articleDifference() show it (red: was,
 // green: is), and merge() puts together the changes from two computers.
 
-import { stripMarkdown } from '../assets/js/lib/markdown.js';
+import { plainText, stripMarkdown } from '../assets/js/lib/markdown.js';
 import { tr } from './jezik.js';
 import { h } from './obrazac.js';
 
@@ -186,6 +186,12 @@ export function textDifference(before, after) {
   });
   flush();
   return shown;
+}
+
+/** A text with bold and italic words, without their marks. */
+export function richDifference(before, after) {
+  const [was, is] = [plainText(before), plainText(after)];
+  return was === is ? h('p', {}, tr('Promijenjeno je samo oblikovanje.')) : textDifference(was, is);
 }
 
 /** A longer text: only the paragraphs that are different. */

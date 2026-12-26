@@ -2,7 +2,7 @@
 // and "Ukratko o projektu" on the home page (sadrzaj/ukratko.json): one of them, a short text with a photo.
 
 import { loadJson, renderLive } from '../lib/data.js';
-import { inLanguage, localize, t } from '../lib/i18n.js';
+import { inLanguage, localize, richText, t } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { addButton, edit, isEditing, languageRow } from '../lib/edit.js';
 import { setHtml } from '../lib/dom.js';
@@ -19,7 +19,7 @@ export function aboutHtml(about, versions) {
 /** Like the rest of the home page it is translated text by text, so it is one paragraph. */
 export const briefHtml = (brief) => (!brief.sections.length ? addButton([brief, 'sections']) : brief.sections.map((section) => sectionHtml(section, 'brief', {
   title: '',
-  text: `<p class="lead"${edit([section, 'text'])}>${escapeHtml(localize(section.text))}</p>`,
+  text: `<p class="lead"${edit([section, 'text'])}>${richText(localize(section.text))}</p>`,
 })).join(''));
 
 export async function initBrief() {

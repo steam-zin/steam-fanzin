@@ -16,7 +16,7 @@ export const SECTION_FIELDS = [
   { key: 'title', label: 'Naslov', type: 'both' },
   { key: 'text', label: 'Tekst', type: 'article' },
   { key: 'photo', label: 'Fotografija', type: 'image', maxSize: 1920, kind: 'foto', photo: true },
-  { key: 'caption', label: 'Opis fotografije', type: 'both' },
+  { key: 'caption', label: 'Opis fotografije', type: 'both', rich: true },
   { key: 'cards', type: 'list', one: 'Kartica', add: 'Dodaj karticu', create: card, fields: [{ key: 'title', label: 'Naslov', type: 'both' }, { key: 'text', label: 'Tekst', type: 'bothLong' }] },
   { key: 'steps', type: 'list', one: 'Korak', add: 'Dodaj korak', create: card, fields: [{ key: 'title', label: 'Naziv koraka', type: 'both' }, { key: 'text', label: 'Opis', type: 'bothLong' }] },
   { key: 'goals', type: 'list', one: 'Cilj', add: 'Dodaj cilj', create: card, fields: [{ key: 'title', label: 'Naslov', type: 'both' }, { key: 'text', label: 'Tekst', type: 'bothLong' }] },

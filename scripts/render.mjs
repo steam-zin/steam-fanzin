@@ -103,12 +103,13 @@ export async function renderPage(page, { news, site }) {
     .replace(/(<site-footer>)(<\/site-footer>)/, (_, open, close) => open + footerHtml(site.settings) + close);
 
   if (page === 'index.html') {
-    const [{ issuesHtml }, { activitiesHtml }, { latestNewsHtml }, { numbersHtml }, { quotesHtml }, { partnersHtml }, { briefHtml }, { goalsHtml }] = await Promise.all([
+    const [{ issuesHtml }, { activitiesHtml }, { latestNewsHtml, leadOf, LATEST }, { numbersHtml }, { quotesHtml }, { partnersHtml }, { briefHtml }, { goalsHtml }] = await Promise.all([
       load('sections/issues.js'), load('sections/activities.js'), load('sections/news.js'), load('sections/numbers.js'),
       load('sections/quotes.js'), load('sections/partners.js'), load('sections/about.js'), load('sections/goals.js'),
     ]);
     Object.assign(json, { issues, timeline, quotes, partners, brief, goals });
-    json.news = news.map(({ sections, gallery, ...item }) => item);      // the home page doesn't show the texts and photos
+    const shown = new Set(latest.slice(0, LATEST).map(({ id }) => id));
+    json.news = news.map(({ sections, gallery, ...item }) => ({ ...item, summary: shown.has(item.id) ? leadOf({ ...item, sections }) : null }));      // the home page needs only what is on the cards
     html = fill(html, 'data-brief', briefHtml(brief));
     html = fill(html, 'data-goals', goalsHtml(goals));
     html = fill(html, 'data-issues', issuesHtml(issues));

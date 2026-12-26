@@ -7,25 +7,25 @@
 // is more; the maintainer puts them over the ones on GitHub and the site is rebuilt. Here the changes
 // are over then: the real page opens, and the file stays in "Povijest izmjena" until it is removed.
 
-import { CONTENT_FILES, UPLOADS_FOLDER, checkContent, checkSections, isContentFile, prettyJson, siteData } from '../assets/js/lib/content.js';
+import { CONTENT_FILES, UPLOADS_FOLDER, checkContent, checkSections, hasContent, isContentFile, prettyJson, siteData } from '../assets/js/lib/content.js';
 import { CATEGORY_COLORS, MAGAZINE_CATEGORY, REMOVED_NEWS, automaticColor, categoryId, categoryKey, isCategory, isRemovedNews, slugify, thisSchoolYear } from '../assets/js/lib/news-file.js';
 import { issueTitle, newestFirst, personKey } from '../assets/js/lib/journal.js';
 import { getLanguage } from '../assets/js/lib/i18n.js';
 import { allPhases, matchPhase } from '../assets/js/lib/phases.js';
-import { renderInline, renderMarkdown } from '../assets/js/lib/markdown.js';
+import { escapeHtml, plainText, renderMarkdown, richText } from '../assets/js/lib/markdown.js';
 import { partCss } from '../assets/js/lib/format.js';
 import { $, $$, DEVICES, FILE_LIMIT, codeOf, download, fileName, fitPreview, resizeImage, safeFileName, sign, sizeOfPicture } from './common.js';
 import { choosePictures } from './galerija.js';
 import { finishDraft, loadDraft, loadHistory, removeFinished, saveDraft, saveFinished } from './drafts.js';
 import { createButton } from './gumb.js';
 import { locale, pageWords, setLanguage, tr, trMessage } from './jezik.js';
-import { articleDifference, canonical, differences, merge, textDifference } from './izmjene.js';
+import { articleDifference, canonical, differences, merge, richDifference, textDifference } from './izmjene.js';
 import { fieldElement, h, write } from './obrazac.js';
 import { createCanvas } from './platno.js';
-import { ISSUE_KEYS, TEXT_GROUPS, fieldAt, fieldsOf, partsOf } from './polja.js';
+import { ISSUE_KEYS, TEXT_GROUPS, fieldAt, fieldsOf, isRich, partsOf } from './polja.js';
 import { quotes, translateElements, translateTexts } from './prijevod.js';
 import { inLook, lookName, tidySections } from './sekcije.js';
-import { toMarkdown } from './tekst.js';
+import { toInline, toMarkdown } from './tekst.js';
 import { emptyNews, folderOf, fromSite, idOf, inNewsFolder, isEmptyNews, isNewsFile, newId, newsKey, newsText, readNews, toSite } from './vijesti.js';
 import { createZip, readZip } from './zip.js';
 
@@ -448,7 +448,7 @@ const canvas = createCanvas(frame, {
     changed({ now: true });
     return `${place}/${owner[key].length - 1}`;
   },
-  /** A text that was taken away, such as the title of a section, to be typed again. */
+  /** A text that was taken away, such as the title of a section or the summary of a news, to be typed again. */
   addText(place) {
     const { owner, key } = locate(place);
     owner[key] = { hr: '', en: '' };
@@ -490,7 +490,7 @@ const canvas = createCanvas(frame, {
         write(owner, key, '', field.optional);
         delete owner[field.part];
         if (owner.caption) owner.caption = { hr: '', en: '' };
-      } else delete owner[key];                     // the title of a section
+      } else delete owner[key];                     // the title of a section, the summary of a news
     } else {
       owner.splice(key, 1);
       const list = place.replace(/\/\d+$/, '');
@@ -550,12 +550,12 @@ const names = () => ({
   institutions: [files[CONTENT_FILES.settings].contact?.name, ...files[CONTENT_FILES.partners].map((partner) => partner.name)].filter(Boolean),
 });
 
-/** A text of the site; **word** stays bold. */
-async function translated(text, from, to) {
+/** A text of the site; bold and italic words stay so (`rich`: the text can have them). */
+async function translated(text, from, to, rich) {
   const element = h('p');
-  element.innerHTML = renderInline(text);
+  element.innerHTML = rich ? richText(text) : escapeHtml(text);
   await translateElements([element], { from, to, ...names() });
-  return quotes(toMarkdown(h('div', {}, element)).replace(/\\(.)/g, '$1'), to);
+  return quotes(rich ? toInline(element) : element.textContent.replace(/\s+/g, ' ').trim(), to);
 }
 
 /** Every text in both languages that is in the content: [{ place, owner, key, hr, en }]. */
@@ -620,9 +620,11 @@ async function translatePage(chosen) {
   if (!wanted.length) return;
 
   const isLong = ({ place }) => fieldAt(fields, place).type === 'article';
-  const [long, short] = [wanted.filter(isLong), wanted.filter((text) => !isLong(text))];
+  const hasMarks = ({ place }) => isRich(fieldAt(fields, place));
+  const [long, rich, short] = [wanted.filter(isLong), wanted.filter(hasMarks), wanted.filter((text) => !isLong(text) && !hasMarks(text))];
   // In documents of their own, so their pictures are not loaded
   const bodies = long.map((text) => new DOMParser().parseFromString(renderMarkdown(text[from], { keepSource: true }), 'text/html').body);
+  const lines = rich.map((text) => { const line = h('p'); line.innerHTML = richText(text[from]); return line; });
   const options = { from, to, ...names() };
   isTranslating = true;
   say(tr('Prevodim…'), [], 0);
@@ -630,13 +632,13 @@ async function translatePage(chosen) {
   try {
     [results] = await Promise.all([
       translateTexts(short.map((text) => text[from]), options),
-      translateElements(bodies.flatMap((body) => $$('p, li, h2, h3', body)), options),
+      translateElements(bodies.flatMap((body) => $$('p, li, h2, h3', body)).concat(lines), options),
     ]);
   } finally { isTranslating = false; }
 
   const content = files[file];
   if (!content) { $('[data-toast]').hidden = true; return; }            // removed meanwhile
-  const done = [...short.map((text, i) => [text, results[i]]), ...long.map((text, i) => [text, quotes(toMarkdown(bodies[i]), to)])];
+  const done = [...short.map((text, i) => [text, results[i]]), ...long.map((text, i) => [text, quotes(toMarkdown(bodies[i]), to)]), ...rich.map((text, i) => [text, quotes(toInline(lines[i]), to)])];
   for (const [{ place, ...text }, translation] of done) {
     const { owner, key } = locate(place);
     if (owner?.[key]?.[from] !== text[from]) continue;                   // changed, moved or removed meanwhile
@@ -791,7 +793,8 @@ const nameOf = (item) => {
   if (item.articles || item.phases) return inLanguage(issueTitle(item));                       // an issue, in the journal or in "Tijek"
   if (item.schoolYear) return short([item.schoolYear, item.people?.join(', ')].filter(Boolean).join(': '));      // of a partner
   const value = [item.title, item.name, item.label, item.quote, item.author, item.text, item].find((part) => part && (typeof part === 'string' || part.hr || part.en)) ?? lookName(item.template);
-  return short(typeof value === 'string' ? value : inLanguage(value));
+  const text = typeof value === 'string' ? value : inLanguage(value);
+  return short(value === item.quote || value === item.text ? plainText(text) : text);
 };
 
 /** "Faza „Mentoriranje u školi”: Opis" */
@@ -808,7 +811,7 @@ function whatChanged({ place, kind, lang, what: said }) {
   // "Izbornik: „Partneri” (engleski)"
   if (file === CONTENT_FILES.texts) {
     const hr = (files[file][path[0]] ?? published[file][path[0]])?.hr;
-    return `${tr(TEXT_GROUPS.find(({ id }) => id === path[0]?.split('.')[0])?.title ?? 'Tekst')}${hr ? `:${tr(' „{name}”', { name: short(hr) })}` : ''}${language}`;
+    return `${tr(TEXT_GROUPS.find(({ id }) => id === path[0]?.split('.')[0])?.title ?? 'Tekst')}${hr ? `:${tr(' „{name}”', { name: short(plainText(hr)) })}` : ''}${language}`;
   }
   // A paper, a phase…: the last list it is in. In sections the section is named.
   const isIndex = (part) => /^\d+$/.test(part);
@@ -848,6 +851,7 @@ function changeRow(change) {
     }
     if (type === 'article') return articleDifference(before, after);
     const [was, is] = [shownValue(place, before), shownValue(place, after)];
+    if (isRich(fieldAt(fields, place))) return richDifference(before ?? '', after ?? '');
     if (was === null || is === null) return textDifference(String(before ?? ''), String(after ?? ''));
     return [was && h('del', {}, was), is && h('ins', {}, is)];
   };
@@ -941,7 +945,8 @@ function sendContent() {
     .map(([file, item]) => ({ ...withFiles(toSite(file, item, categoryList(), sizeOf)), startedAs: started.indexOf(file) + 1 }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 
-  const labels = { ...pageWords(), ...Object.fromEntries([...fields].map(([place, field]) => [place, field.type === 'list' ? field.add : field.label])) };
+  const labels = { ...pageWords(), ...Object.fromEntries([...fields].map(([place, field]) => [place, field.type === 'list' ? field.add : field.label])),
+    ...Object.fromEntries([...fields].filter(([, field]) => field.empty).map(([place, field]) => [`${place}?`, field.empty])) };
   send({ type: 'content', site: siteData(content), news, labels, lang: preview.lang, open: preview.open, versions: versionsOf(openFile()) });
   preview.open = null;
   frame.contentDocument.documentElement.lang = preview.lang;
@@ -1083,7 +1088,8 @@ function converted(file, content, timelines = [timeline(), published[CONTENT_FIL
   if (file === CONTENT_FILES.texts) return Object.fromEntries(Object.entries(content).filter(([key]) => key in published[file]));       // without those that the site doesn't use any more
   if (file === CONTENT_FILES.categories || file === CONTENT_FILES.timeline) { const own = copy(content); markNames({ [file]: own }); return own; }
   if (!isNewsFile(file)) return content;
-  return { gallery: [], sections: [], ...content, phase: timelines.map((list) => matchPhase(list, content.phase)?.id).find(Boolean) ?? '' };      // every part, also in a news of a draft from before
+  const { summary, ...news } = content;                        // an empty one was in every news before 26 December 2026
+  return { gallery: [], sections: [], ...news, ...(hasContent(summary) && { summary }), phase: timelines.map((list) => matchPhase(list, content.phase)?.id).find(Boolean) ?? '' };      // every part, also in a news of a draft from before
 }
 
 /**
@@ -1213,6 +1219,12 @@ function mistakes(changes) {
   const news = changes.filter((file) => isNewsFile(file) && files[file]).flatMap((file) => {
     const found = missingIn(file).map((place) => ({ file, text: `${partName(file)}: ${tr('nedostaje {what}', { what: labelOf(fieldAt(fields, place)).toLowerCase() + inCroatian(place) })}`, places: [place] }));
     checkSections(files[file].sections, `${file}/sections`, (message, place) => found.push({ file, text: `${partName(file)}: ${trMessage(message)}`, places: [place] }), exists);
+    const { sections } = files[file];
+    if (!sections.some(({ text }) => text?.hr?.trim())) {
+      const first = Math.max(sections.findIndex(({ text }) => text?.en?.trim()), sections.findIndex(({ text }) => text));
+      const place = first < 0 ? `${file}/sections` : `${file}/sections/${first}/text`;
+      if (!found.some(({ places }) => places.includes(place))) found.push({ file, text: `${partName(file)}: ${tr('nedostaje {what}', { what: tr('tekst vijesti') + inCroatian(place) })}`, places: [place] });
+    }
     return found;
   });
   const content = Object.fromEntries(Object.entries(files).filter(([file]) => !isNewsFile(file)));
@@ -1383,7 +1395,7 @@ picker.addEventListener('change', async () => {
 // ---------- Events --------------------------------------------------------------------------
 
 /** Ctrl+S only says that everything is already kept; Ctrl+Z / Ctrl+Y when nothing is being typed (there the browser has its own). */
-function shortcut(event, isTyping = !!event.target.closest?.('input, textarea')) {
+function shortcut(event, isTyping = !!event.target.closest?.('input, textarea, [contenteditable]')) {
   if (!event.ctrlKey && !event.metaKey) return;
   const key = event.key.toLowerCase();
   if (key === 's') { event.preventDefault(); safely(async () => { await save(); say(tr('Spremljeno u ovom pregledniku.')); }); }

@@ -41,15 +41,15 @@ function youtubeId(line) {
 
 const ESCAPED = /\\([\\*_[\]#>.)•-])/g;
 
-/** Inline formatting: links, bold, italic. Input is raw text. */
-export function renderInline(text) {
+/** Inline formatting: links, bold, italic. Input is raw text. `links`: false leaves the addresses as they are written. */
+export function renderInline(text, { links = true } = {}) {
   const slots = [];
   const keep = (html) => `\u0000${slots.push(html) - 1}\u0000`;
 
   let out = String(text ?? '').replaceAll('\u0000', '').replace(ESCAPED, (_, char) => keep(escapeHtml(char)));
 
   // [label](url)
-  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label, url) => {
+  if (links) out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label, url) => {
     const href = safeUrl(url);
     if (!href) return whole;
     const external = /^https?:/i.test(href);
@@ -58,7 +58,7 @@ export function renderInline(text) {
 
   // bare https://… addresses
   out = out.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)"']/g, (url) =>
-    keep(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url.replace(/^https?:\/\//, ''))}</a>`));
+    keep(!links ? escapeHtml(url) : `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url.replace(/^https?:\/\//, ''))}</a>`));
 
   out = escapeHtml(out)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -152,4 +152,49 @@ export function stripMarkdown(text) {
     .replace(/[#>*_\\]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// ---------- Shorter texts: only **bold** and _italic_ words ----------------------------
+// Goals, phases, quotes, the footer… (`isRich` in src/editor/polja.js: which ones)
+
+export const richText = (text) => renderInline(text, { links: false });
+
+const SIGNS = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+const wordsIn = (html) => html.replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot|#39);/g, (sign) => SIGNS[sign]);
+/** The same text without bold and italic, for attributes and names. */
+export const plainText = (text) => wordsIn(richText(text));
+
+/** A longer text (Markdown) as such a shorter one: the paragraphs and lines stay; links are only words and videos go away. */
+export const toRich = (text) => String(text ?? '').split(/\r?\n/)
+  .filter((line) => !youtubeId(line))
+  .map((line) => line.trim().replace(/^(?:#{1,4}|>)\s+/, '').replace(/^[-*•]\s+/, '• ')
+    .replace(/(?<!\\)\[([^\]]+)\]\(([^)\s]+)\)/g, '$1').replace(/\bhttps?:\/\/(?=\S)/g, ''))
+  .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+const oneLine = (text) => String(text ?? '').trim().replace(/([\p{L}\p{N}][*_]*)\n{2,}(?!•)/gu, '$1 – ').replace(/\s+/g, ' ');
+/** How many characters stay: whole words, and all of a text that is only a little longer. */
+const cutAt = (line, max) => (line.length <= max * 1.2 ? line.length : line.slice(0, max + 1).replace(/[\s.,;:–-]*\s\S*$/, '').length);
+
+/** In one line ("Heading – Text"), without bold and italic. */
+export function shorten(text, max) {
+  const line = plainText(oneLine(text));
+  const length = cutAt(line, max);
+  return length < line.length ? `${line.slice(0, length)}…` : line;
+}
+
+/** The same as HTML, with bold and italic: { html, isCut }. */
+export function shortenRich(text, max) {
+  const html = richText(oneLine(text));
+  const line = wordsIn(html);
+  const length = cutAt(line, max);
+  if (length >= line.length) return { html, isCut: false };
+  let count = 0;
+  let cut = '';
+  const open = [];
+  for (const [part] of html.matchAll(/<[^>]*>|&[#\w]+;|[^<&]/g)) {
+    if (part[0] !== '<' && ++count > length) break;
+    if (part.startsWith('</')) open.pop(); else if (part[0] === '<') open.push(part.slice(1, -1));
+    cut += part;
+  }
+  return { html: `${cut}…${open.reverse().map((tag) => `</${tag}>`).join('')}`, isCut: true };
 }

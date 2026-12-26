@@ -3,7 +3,7 @@
 // news (`faza:` in the news file) gets a button that opens them.
 
 import { loadTimeline, loadNews, renderLive } from '../lib/data.js';
-import { t, localize, getLanguage } from '../lib/i18n.js';
+import { t, localize, getLanguage, richText } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { phaseId, phasePeriod, phaseState } from '../lib/phases.js';
 import { newestFirst } from '../lib/journal.js';
@@ -45,7 +45,7 @@ function phaseTemplate(entry, phase, layout, news) {
       </div>
       <div class="phase__what">
         <h4${edit([phase, 'title'])}>${escapeHtml(localize(phase.title))}</h4>
-        <p${edit([phase, 'text'])}>${escapeHtml(localize(phase.text))}</p>
+        <p${edit([phase, 'text'])}>${richText(localize(phase.text))}</p>
       </div>
       ${count ? `<div class="phase__news"><a class="btn btn--secondary btn--small" href="${escapeHtml(href)}"><span><span${edit('activities.news')}>${escapeHtml(t('activities.news'))}</span> (${count})</span></a></div>` : ''}
     </li>`;
@@ -67,7 +67,7 @@ export function activitiesHtml(timeline, id, news) {
       </div>
       ${current.phases.length
         ? `<ol class="timeline">${current.phases.map((phase, i) => phaseTemplate(current, phase, layout[i], news)).join('')}</ol>`
-        : `<p class="empty-state"${edit('activities.empty')}>${escapeHtml(t('activities.empty'))}</p>`}
+        : `<p class="empty-state"${edit('activities.empty')}>${richText(t('activities.empty'))}</p>`}
       ${addButton([current, 'phases'])}`;
 }
 

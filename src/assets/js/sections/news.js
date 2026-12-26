@@ -2,21 +2,33 @@
 // The editor (/editor/) shows the same pages and marks what can be changed (lib/edit.js).
 
 import { loadJson, loadCategories, loadNews, loadTimeline, renderLive } from '../lib/data.js';
-import { t, inLanguage, localize, getLanguage } from '../lib/i18n.js';
+import { t, inLanguage, localize, getLanguage, richText } from '../lib/i18n.js';
 import { escapeHtml, formatDate, partStyle, readingMinutes } from '../lib/format.js';
 import { allCategories, isIn } from '../lib/taxonomy.js';
+import { plainText, shorten, shortenRich, toRich } from '../lib/markdown.js';
 import { MAGAZINE_CATEGORY } from '../lib/news-file.js';
 import { HILLS } from '../lib/hills.js';
 import { issueTitle } from '../lib/journal.js';
 import { allPhases } from '../lib/phases.js';
+import { bindReadMore } from '../lib/read-more.js';
 import { publicPageUrl, siteUrl } from '../lib/paths.js';
 import { addButton, edit, isEditing, languageRow, listItem, newsMark, tell, textOf } from '../lib/edit.js';
 import { setHtml, signHtml } from '../lib/dom.js';
 import { bindGallery, sectionHtml, wordsOf } from './blocks.js';
 
 const PAGE_SIZE = 9;
+/** How many are on the home page. */
+export const LATEST = 3;
+/** How many characters of the text are on a card; the rest is under "Pročitaj više". */
+const CARD_TEXT = { default: 140, wide: 280 };
 
 const articleHref = (item) => `article.html?id=${encodeURIComponent(item.id)}`;
+
+/** What is on the card of a news: its summary, which is seen only there, or its text. */
+export function leadOf({ summary, sections = [] }) {
+  const lead = (lang) => summary?.[lang] || toRich(sections.map(({ text }) => text?.[lang]).filter(Boolean).join('\n\n'));
+  return { hr: lead('hr'), en: lead('en') };
+}
 
 
 // ---------- Templates -----------------------------------------------------
@@ -27,6 +39,17 @@ const categoryTags = (item, marks = '') => item.categories
 // News without a photo: the hills from the illustration
 const PLACEHOLDER = `<svg class="news-card__hills" viewBox="100 -170 700 438" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${HILLS}</svg>`;
 
+
+const readButton = (name, key) => `<button class="news-card__read" type="button" data-read="${name}" aria-expanded="${name === 'less'}"><span${edit(key)}>${escapeHtml(t(key))}</span>${signHtml(name)}</button>`;
+
+/** Its beginning, and the whole text that opens with "Pročitaj više" (lib/read-more.js). */
+function leadHtml(text, max) {
+  const { html, isCut } = shortenRich(text, max);
+  if (!isCut) return `<p class="news-card__summary">${html}</p>`;
+  const paragraphs = text.trim().split(/\n{2,}/).map((part) => `<p>${richText(part).replaceAll('\n', '<br>')}</p>`).join('');
+  return `<p class="news-card__summary">${html} ${readButton('more', 'news.readMore')}</p>
+          <div class="news-card__whole"><div class="news-card__text">${paragraphs}</div>${readButton('less', 'news.readLess')}</div>`;
+}
 
 /** variant: 'default' | 'wide' */
 export function newsCard(item, { variant = 'default', href = articleHref(item) } = {}) {
@@ -39,7 +62,7 @@ export function newsCard(item, { variant = 'default', href = articleHref(item) }
       <div class="news-card__media">${media}${item.categories.length ? `<div class="news-card__tags">${categoryTags(item)}</div>` : ''}</div>
       <div class="news-card__body">
         <h3 class="news-card__title"><a href="${escapeHtml(href)}">${escapeHtml(localize(item.title) || (isEditing() ? item.title.en || tell('Nova vijest') : ''))}</a></h3>
-        <p class="news-card__summary">${escapeHtml(localize(item.summary))}</p>
+        <div class="news-card__lead">${leadHtml(localize(leadOf(item)), CARD_TEXT[variant])}</div>
         <time class="news-card__date" datetime="${escapeHtml(item.date)}">${formatDate(item.date, getLanguage())}</time>
       </div>
       <span class="news-card__more" aria-hidden="true">${signHtml('right')}</span>
@@ -49,7 +72,6 @@ export function newsCard(item, { variant = 'default', href = articleHref(item) }
 /** The full article: its sections one after another. In the editor the empty parts are there too, so they can be filled in. */
 export function articleTemplate(item, { timeline = [], versions = null } = {}) {
   const title = textOf(item.title, localize);
-  const summary = textOf(item.summary, localize);
   const minutes = readingMinutes(wordsOf(item.sections));
   const editing = isEditing();
 
@@ -82,7 +104,6 @@ export function articleTemplate(item, { timeline = [], versions = null } = {}) {
         <span>${minutes} ${escapeHtml(t('article.minutes'))}</span>
       </p>
       <h1 class="article__title"${edit([item, 'title'])}>${escapeHtml(title)}</h1>
-      ${summary || editing ? `<p class="article__summary"${edit([item, 'summary'])}>${escapeHtml(summary)}</p>` : ''}
       ${articleFacts(item, timeline)}
       ${editing ? coverTemplate(item) : ''}
     </header>
@@ -94,11 +115,13 @@ export function articleTemplate(item, { timeline = [], versions = null } = {}) {
     </div>`;
 }
 
-/** Only in the editor: the photo of the news is seen in the block of news, not in the news itself. */
+/** Only in the editor: the photo and the summary of the news are seen in the block of news, not in the news itself. */
 const coverTemplate = (item) => `
       <div class="article__cover">
         ${item.image ? `<span class="article__cover-image"${listItem(item, 'image')}><img${edit([item, 'image'])} src="${escapeHtml(siteUrl(item.image))}"${partStyle(item.imagePart)} alt=""></span>` : addButton([item, 'image'])}
-        <p>${escapeHtml(tell('Naslovna fotografija vidi se samo u bloku vijesti.'))}</p>
+        <div>
+          ${item.summary ? `<p class="article__summary"${listItem(item, 'summary')}${edit([item, 'summary'])}>${richText(textOf(item.summary, localize))}</p>` : addButton([item, 'summary'])}
+        </div>
       </div>`;
 
 /** One downloadable document: icon with the file type, name, size. */
@@ -140,7 +163,7 @@ const errorState = () => emptyState(t('news.error'));
 
 export function latestNewsHtml(news) {
   return news.length
-    ? news.slice(0, 3).map((item) => newsCard(item)).join('')
+    ? news.slice(0, LATEST).map((item) => newsCard(item)).join('')
     : emptyState(t('news.empty'));
 }
 
@@ -148,6 +171,7 @@ export async function initLatestNews() {
   const root = document.querySelector('[data-latest-news]');
   if (!root) return;
 
+  bindReadMore(root);
   try {
     await renderLive(async () => setHtml(root, latestNewsHtml(await loadNews())));
   } catch (error) { console.error(error); root.innerHTML = errorState(); }
@@ -178,7 +202,7 @@ export function archiveParts(news, timeline, state, known = []) {
     if (state.year !== 'all' && item.schoolYear !== state.year) return false;
     if (state.phase && item.phase !== state.phase) return false;
     if (!state.query) return true;
-    const haystack = `${localize(item.title)} ${localize(item.summary)} ${wordsOf(item.sections)}`.toLowerCase();
+    const haystack = `${localize(item.title)} ${plainText(localize(item.summary))} ${wordsOf(item.sections)}`.toLowerCase();
     return haystack.includes(state.query.toLowerCase());
   };
 
@@ -218,7 +242,7 @@ export function archiveParts(news, timeline, state, known = []) {
     featured: featured ? newsCard(featured, { variant: 'wide' }) : '',
     grid: !news.length ? emptyState(t('news.empty')) : shown.length
       ? shown.map((item) => newsCard(item)).join('')
-      : `<div class="empty-state"><p${edit('news.noResults')}>${escapeHtml(t('news.noResults'))}</p>
+      : `<div class="empty-state"><p${edit('news.noResults')}>${richText(t('news.noResults'))}</p>
            <button class="btn btn--secondary btn--small" type="button" data-reset><span${edit('news.reset')}>${escapeHtml(t('news.reset'))}</span></button></div>`,
     counter: t('news.showing')
       .replace('{shown}', shown.length + extra)
@@ -313,6 +337,7 @@ export async function initNewsArchive() {
 
   more.addEventListener('click', () => { state.visible += PAGE_SIZE; render(); });
 
+  bindReadMore(root);
   render();
   document.addEventListener('i18n:change', render);
   document.addEventListener('content:change', async () => {
@@ -377,7 +402,7 @@ export async function initArticle() {
       return;
     }
 
-    document.querySelector('meta[name="description"]')?.setAttribute('content', localize(item.summary));
+    document.querySelector('meta[name="description"]')?.setAttribute('content', shorten(localize(leadOf(item)), 160));
     const versions = isEditing() ? await loadJson('versions') : null;
     setHtml(body, inLanguage(versions?.shown, () => articleTemplate(item, { timeline, versions })));
 
@@ -406,5 +431,6 @@ export async function initArticle() {
   });
 
   bindGallery(body);
+  if (related) bindReadMore(related);
   try { await renderLive(render); } catch (error) { console.error(error); root.innerHTML = errorState(); }
 }

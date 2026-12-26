@@ -6,13 +6,13 @@
 //   <img alt="" data-i18n-alt="article.photo">          → attribute
 //   t('news.all')                                       → inside JS templates
 //   localize({ hr: '…', en: '…' })                      → bilingual data (news, phases)
-// **word** in a text is shown in bold.
+// **word** in a text is shown in bold and _word_ in italics.
 //
 // Switching language fires a `i18n:change` event on `document`; sections that
 // render from data listen for it and re-render.
 
 import { loadJson } from './data.js';
-import { escapeHtml } from './format.js';
+import { richText } from './markdown.js';
 
 export const LANGUAGES = ['hr', 'en'];
 const SOURCE_LANGUAGE = 'hr';
@@ -51,7 +51,7 @@ export function t(key, fallback = '') {
   return texts[key]?.[language] || texts[key]?.[SOURCE_LANGUAGE] || fallback;
 }
 
-export const richText = (text) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+export { richText };
 
 /** Pick the current language from a { hr, en } object; falls back to Croatian. */
 export function localize(value) {

@@ -1,7 +1,7 @@
 // Quotes carousel (sadrzaj/citati.json).
 
 import { loadJson, renderLive } from '../lib/data.js';
-import { t, localize } from '../lib/i18n.js';
+import { t, localize, richText } from '../lib/i18n.js';
 import { escapeHtml } from '../lib/format.js';
 import { addButton, edit, isEditing, listItem } from '../lib/edit.js';
 import { setHtml, signHtml } from '../lib/dom.js';
@@ -14,7 +14,7 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 export function quotesHtml(quotes, current = 0) {
   const slides = quotes.map((quote, i) => `
         <figure class="quote"${listItem(quote)}${i === current ? '' : ' hidden'}>
-          <blockquote><p${edit([quote, 'text'])}>${escapeHtml(localize(quote.text))}</p></blockquote>
+          <blockquote><p${edit([quote, 'text'])}>${richText(localize(quote.text))}</p></blockquote>
           <figcaption><strong${edit([quote, 'author'])}>${escapeHtml(localize(quote.author))}</strong><span${edit([quote, 'source'])}>${escapeHtml(localize(quote.source))}</span></figcaption>
         </figure>`).join('');
   const add = addButton([quotes, '']);

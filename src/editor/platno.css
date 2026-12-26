@@ -98,13 +98,14 @@ strong:has(> .issue-number:is(:hover, .is-typing)) { outline: 2px solid var(--br
 :is(.article__documents, .article__gallery) .edit-add { margin-top: 1.1rem; }
 .prose + .edit-add, .prose ~ .edit-add { margin-top: 2rem; }
 
-/* Its photo: only on its card in the block of news */
+/* Its photo and summary: only on its card in the block of news */
 .article__cover { display: flex; align-items: center; gap: 1rem; margin-block: 1.5rem 1.25rem; }
-.article__cover-image, .article__cover > .edit-add { flex: none; width: 10.5rem; aspect-ratio: 16 / 10; }
+.article__cover-image, .article__cover > .edit-add { flex: none; width: 10.5rem; aspect-ratio: 16 / 9; }
 .article__cover-image { display: block; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--brand-soft); }
 .article__cover-image img { width: 100%; height: 100%; object-fit: cover; }
 .article__cover > .edit-add { justify-content: center; margin: 0; padding: .25rem .5rem; text-align: center; white-space: normal; }
-.article__cover p { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+.article__cover > div { flex: 1; min-width: 0; }
+.article__summary { margin: 0; font-size: .975rem; color: var(--ink-2); }
 .prose[data-edit].is-typing { white-space: normal; }
 .prose[data-edit]:is(:hover, .is-typing) { outline-offset: 14px; }
 .prose .embed iframe { pointer-events: none; }
@@ -126,6 +127,7 @@ h1 + .block-add { padding-block: 3.25rem 5rem; }      /* no sections yet */
 .block__photo--empty .edit-add { justify-content: center; width: 100%; height: 100%; }
 .person__head .edit-add { flex: none; justify-content: center; width: 84px; min-height: 84px; padding: .25rem; font-size: .78rem !important; line-height: 1.35 !important; white-space: normal; }
 .quote p[data-edit]:empty::after { content: none; }
+.quote blockquote p.is-typing { font-weight: 599; }      /* looks like 600, from which on browsers think that everything is already bold */
 .photos:not(:has(button)) + .edit-add { justify-content: center; width: 100%; min-height: 180px; }
 /* A section while the pointer is on its buttons: a frame 14px around its content (SECTION_FRAME in platno.js), the buttons on its top right corner */
 .is-marked > .container { position: relative; }

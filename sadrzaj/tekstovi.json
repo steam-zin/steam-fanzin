@@ -17,6 +17,8 @@
   "news.search": { "hr": "Pretraži vijesti", "en": "Search news" },
   "news.loadMore": { "hr": "Učitaj još vijesti", "en": "Load more news" },
   "news.more": { "hr": "Još", "en": "More" },
+  "news.readMore": { "hr": "Pročitaj više", "en": "Read more" },
+  "news.readLess": { "hr": "Prikaži manje", "en": "Show less" },
   "news.categories": { "hr": "Kategorije", "en": "Categories" },
   "news.title": { "hr": "Vijesti", "en": "News" },
   "news.error": { "hr": "Vijesti trenutno nije moguće učitati.", "en": "News can't be loaded right now." },
@@ -58,10 +60,7 @@
   "partners.title": { "hr": "Partneri", "en": "Partners" },
   "partners.since": { "hr": "Partner od školske godine", "en": "Partner since the school year" },
   "partners.choose": { "hr": "Odaberi školsku godinu", "en": "Choose a school year" },
-  "article.copy": {
-    "hr": "Kopiraj poveznicu",
-    "en": "https://mzom.gov.hr/vijesti/odluka-o-sufinanciranju-projekata-i-programa-rada-s-darovitim-ucenicima-u-osnovnim-i-srednjim-skolama-u-skolskoj-godini-2026-2027/8171"
-  },
+  "article.copy": { "hr": "Kopiraj poveznicu", "en": "Copy the link" },
   "article.related": { "hr": "Još vijesti", "en": "More news" },
   "article.close": { "hr": "Zatvori", "en": "Close" },
   "article.gallery": { "hr": "Fotogalerija", "en": "Photo gallery" },

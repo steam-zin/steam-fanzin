@@ -160,7 +160,6 @@
 .article { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
 .article__header { padding-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .article__title { margin: 1rem 0 0; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.12; }
-.article__summary { margin: 1.25rem 0 0; font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.55; color: var(--ink-2); }
 .article__facts { display: flex; flex-wrap: wrap; gap: .35rem 1.75rem; margin: 1.25rem 0 0; font-size: .95rem; color: var(--muted); }
 .article__facts :is(strong, a) { color: var(--ink); font-weight: 600; }
 .article__facts a { text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: .25em; }

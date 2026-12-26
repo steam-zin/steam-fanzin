@@ -6,10 +6,12 @@
 
 import { FIRST_SCHOOL_YEAR, SCHOOL_YEAR } from '../assets/js/lib/journal.js';
 import { CATEGORY_COLORS, MAGAZINE_CATEGORY, categoryId, isCategory, thisSchoolYear } from '../assets/js/lib/news-file.js';
+import { plainText } from '../assets/js/lib/markdown.js';
 import { allPhases, entryName } from '../assets/js/lib/phases.js';
 import { $, $$, sign } from './common.js';
 import { locale, tr } from './jezik.js';
-import { TEXT_GROUPS } from './polja.js';
+import { richBox } from './oblikovanje.js';
+import { RICH_TEXTS, TEXT_GROUPS, isRich } from './polja.js';
 
 /** Creates an element: h('button', { class: 'btn', onclick }, 'Text'). */
 export function h(tag, props = {}, ...children) {
@@ -56,13 +58,14 @@ const group = (field, ...content) => h('div', { class: 'field', role: 'group', '
 function both(field, owner, form, long) {
   const row = (language, i) => {
     const value = read(owner, field.key)?.[language] ?? '';
-    const input = h(long ? 'textarea' : 'input', {
+    const label = `${field.label ?? tr('Tekst')}, ${tr(language === 'hr' ? 'hrvatski' : 'engleski')}`;
+    const save = (text) => {
+      write(owner, field.key, { hr: '', en: '', ...read(owner, field.key), [language]: text }, field.optional);
+      form.changed();
+    };
+    const input = isRich(field) ? richBox({ value, lang: language, label, placeholder: field.placeholder?.[i], changed: save }) : h(long ? 'textarea' : 'input', {
       type: long ? null : 'text', rows: long ? Math.min(7, Math.max(3, Math.ceil(value.length / 55))) : null,
-      lang: language, value, placeholder: field.placeholder?.[i], 'aria-label': `${field.label ?? tr('Tekst')}, ${tr(language === 'hr' ? 'hrvatski' : 'engleski')}`,
-      oninput: () => {
-        write(owner, field.key, { hr: '', en: '', ...read(owner, field.key), [language]: input.value }, field.optional);
-        form.changed();
-      },
+      lang: language, value, placeholder: field.placeholder?.[i], 'aria-label': label, oninput: () => save(input.value),
     });
     return h('div', { class: 'both__row' }, h('span', { class: 'both__lang', 'aria-hidden': 'true' }, language.toUpperCase()), input);
   };
@@ -433,14 +436,16 @@ const FIELDS = {
       const rows = Object.keys(texts).filter((key) => key.split('.')[0] === group.id).map((key) => {
         const long = texts[key].hr.length > 70;
         const cell = (language) => {
-          const input = h(long ? 'textarea' : 'input', { type: long ? null : 'text', rows: long ? 4 : null, lang: language, value: texts[key][language] ?? '', 'aria-label': `${texts[key].hr}, ${tr(language === 'hr' ? 'hrvatski' : 'engleski')}`,
-            oninput: () => { texts[key] = { ...texts[key], [language]: input.value }; form.changed(); } });
+          const value = texts[key][language] ?? '';
+          const label = `${plainText(texts[key].hr)}, ${tr(language === 'hr' ? 'hrvatski' : 'engleski')}`;
+          const save = (text) => { texts[key] = { ...texts[key], [language]: text }; form.changed(); };
+          if (RICH_TEXTS.includes(key)) return richBox({ value, lang: language, label, changed: save });
+          const input = h(long ? 'textarea' : 'input', { type: long ? null : 'text', rows: long ? 4 : null, lang: language, value, 'aria-label': label, oninput: () => save(input.value) });
           return input;
         };
         const marks = texts[key].hr.match(/\{\w+\}/g);
-        return h('div', { class: 'text-row', 'data-find': `${texts[key].hr} ${texts[key].en ?? ''}`.toLowerCase() }, cell('hr'), cell('en'),
-          marks && h('span', { class: 'hint' }, tr('{marks} ostavite: ondje dođe broj.', { marks: marks.join(', ') })),
-          texts[key].hr.includes('**') && h('span', { class: 'hint' }, tr('Tekst između ** je podebljan.')));
+        return h('div', { class: 'text-row', 'data-find': plainText(`${texts[key].hr} ${texts[key].en ?? ''}`).toLowerCase() }, cell('hr'), cell('en'),
+          marks && h('span', { class: 'hint' }, tr('{marks} ostavite: ondje dođe broj.', { marks: marks.join(', ') })));
       });
       return rows.length && h('details', { class: 'text-group', ontoggle: (event) => event.target.open && form.show(group.page, group.target), onfocusin: () => form.show(group.page, group.target) },
         h('summary', {}, tr(group.title)), h('div', { class: 'text-row text-row--head', 'aria-hidden': 'true' }, h('span', {}, tr('Hrvatski')), h('span', {}, tr('Engleski'))), rows);

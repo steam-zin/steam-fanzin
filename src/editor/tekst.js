@@ -1,8 +1,9 @@
 // A longer text (of a section, on "O projektu" or in a news), typed straight on the page. It is shown from Markdown
 // (assets/js/lib/markdown.js); toMarkdown() turns the edited page back into it, and
-// createWriter() is the small bar with bold, headings, lists… over the text.
+// createWriter() is the small bar with bold, headings, lists… over the text. A shorter text (isRich in polja.js) has
+// only bold and italic words: toInline() and the first two buttons of the bar.
 
-import { renderMarkdown } from '../assets/js/lib/markdown.js';
+import { renderMarkdown, richText } from '../assets/js/lib/markdown.js';
 import { $, $$ } from './common.js';
 import { tr } from './jezik.js';
 
@@ -107,6 +108,22 @@ function blocksOf(root) {
 
 export const toMarkdown = (root) => blocksOf(root).join('\n\n');
 
+/** A shorter text, in one line: only **bold** and _italic_. */
+export const toInline = (root) => inline(runsOf(root).map(({ text = ' ', bold, italic }) => ({ text, bold: !!bold, italic: !!italic })));
+
+/** What the browser may do in a shorter text. */
+export const isAllowedInline = (inputType) => !/^(insertParagraph|insertLineBreak|format(?!Bold|Italic))/.test(inputType);
+
+/** Whatever is copied, only its words stay, with bold and italic. */
+export function pasteInline(doc, data) {
+  const html = data.getData('text/html');
+  const source = new DOMParser().parseFromString(html, 'text/html').body;
+  if (!html) source.textContent = data.getData('text/plain');
+  for (const block of $$(BLOCKS, source)) block.after(' ');
+  const text = toInline(source);
+  if (text) doc.execCommand('insertHTML', false, richText(text));
+}
+
 
 // ---------- The bar over the text ----------------------------------------------------------
 
@@ -119,6 +136,9 @@ const TOOLS = [
   ['list', 'Popis', icon('<path d="M9 6h12M9 12h12M9 18h12"/><path stroke-width="3" d="M4 6h.01M4 12h.01M4 18h.01"/>')],
   ['video', 'YouTube video', icon('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>')],
 ];
+
+/** The buttons for a shorter text. */
+export const inlineTools = () => TOOLS.slice(0, 2).map(([name, title, sign]) => `<button type="button" data-write="${name}" title="${tr(title)}" aria-label="${tr(title)}" aria-pressed="false">${sign}</button>`).join('');
 
 /** layer: the element over the page that holds the bar; typed(): the text has changed. */
 export function createWriter(layer, { typed }) {
@@ -133,6 +153,7 @@ export function createWriter(layer, { typed }) {
   const [address, submit, unlink] = form.elements;
 
   let text = null;          // the element being written
+  let isShort = false;      // only bold and italic
   let kept = null;          // where the cursor was while an address is typed
   let asking = null;        // 'link' or 'video'
 
@@ -145,7 +166,7 @@ export function createWriter(layer, { typed }) {
     return found && text?.contains(found) && found !== text ? found : null;
   };
 
-  /** Under the header of the page, or right over the text (and the title over it) while its beginning is seen. */
+  /** Under the header of the page, or right over the text (and the title over it) while its beginning is seen. A shorter text is never covered: without room over it the bar is under it. */
   function place() {
     if (!text) return;
     const box = text.getBoundingClientRect();
@@ -153,9 +174,10 @@ export function createWriter(layer, { typed }) {
     const view = doc.defaultView;
     const over = text.previousElementSibling?.getBoundingClientRect();
     const top = over && over.bottom <= box.top && over.right > box.left ? over.top : box.top;
-    bar.style.top = `${Math.min(Math.max(header + 8, top - bar.offsetHeight - 14), view.innerHeight - bar.offsetHeight - 8)}px`;
+    const room = [top, box.top].map((edge) => edge - bar.offsetHeight - 14).find((place) => place >= header + 8);
+    bar.style.top = `${Math.min(room ?? (isShort ? box.bottom + 14 : header + 8), view.innerHeight - bar.offsetHeight - 8)}px`;
     bar.style.left = `${Math.max(8, Math.min(box.left - 2, doc.documentElement.clientWidth - bar.offsetWidth - 8))}px`;
-    bar.style.visibility = box.bottom < header + 60 || box.top > view.innerHeight ? 'hidden' : '';
+    bar.style.visibility = box.bottom < header + (isShort ? 0 : 60) || box.top > view.innerHeight ? 'hidden' : '';
   }
 
   function mark() {
@@ -183,12 +205,15 @@ export function createWriter(layer, { typed }) {
     unlink.textContent = tr('Ukloni');
   }
 
-  function start(target) {
+  /** `short`: a text with only bold and italic words. */
+  function start(target, { short = false } = {}) {
     text = target;
+    isShort = short;
     relabel();
+    for (const [name] of TOOLS.slice(2)) $(`[data-write="${name}"]`, bar).hidden = short;
     run('defaultParagraphSeparator', 'p');
     run('styleWithCSS', false);
-    if (!text.firstElementChild) { text.innerHTML = '<p><br></p>'; selection().collapse(text.firstElementChild, 0); }
+    if (!short && !text.firstElementChild) { text.innerHTML = '<p><br></p>'; selection().collapse(text.firstElementChild, 0); }
     lock();
     bar.hidden = false;
     closeForm();
@@ -410,13 +435,14 @@ export function createWriter(layer, { typed }) {
     start, stop, place, mark, lock,
     element: bar,
     isOn: () => !!text,
-    /** After every typed letter. */
-    written() {
+    /** After every typed letter; `isFormat`: a word was made bold or italic, a step of its own. */
+    written(isFormat = false) {
+      if (isShort) { remember(isFormat); return; }
       const first = [...text.childNodes].find((node) => node.nodeType !== Node.TEXT_NODE || node.nodeValue.trim());
       if (!first?.matches?.(BLOCKS)) {           // everything was deleted, or typed where nothing was left
         keepCursor(() => { tidy(); if (!text.firstElementChild) text.append(element('p', element('br'))); });
       }
-      remember(false);
+      remember(isFormat);
     },
 
     /** Keys that need help from here; returns true when the key was used up. */
@@ -425,7 +451,7 @@ export function createWriter(layer, { typed }) {
         if (event.key.toLowerCase() === 'y' || event.shiftKey) step(history.future, history.past); else step(history.past, history.future);
         return true;
       }
-      if (event.key !== 'Enter' || event.shiftKey) return false;
+      if (isShort || event.key !== 'Enter' || event.shiftKey) return false;
       const quote = around('blockquote');
       const block = quote && (around('p') ?? quote);
       if (quote && !block.textContent.trim()) {        // Enter in an empty line ends the quote
@@ -442,6 +468,7 @@ export function createWriter(layer, { typed }) {
 
     /** Whatever is copied (Word, Docs, a web page), only what a text can have stays. */
     paste(data) {
+      if (isShort) { pasteInline(doc, data); changed(); return; }
       const html = data.getData('text/html');
       const markdown = html
         ? toMarkdown(new DOMParser().parseFromString(html, 'text/html').body)

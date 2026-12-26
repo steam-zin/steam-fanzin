@@ -10,13 +10,16 @@
 // data-i18n: a text from tekstovi.json). The content itself is in editor.js, and the text of a
 // news with its headings, pictures… in tekst.js.
 
+import { plainText } from '../assets/js/lib/markdown.js';
 import { CONTENT_FILES } from '../assets/js/lib/content.js';
 import { PHOTO_SIZES, TALLEST_PHOTO } from '../assets/js/sections/blocks.js';
 import { $, $$, sign } from './common.js';
 import { locale, tr } from './jezik.js';
 import { categoryRows, fieldElement, h, openItem, pick, useImage, write } from './obrazac.js';
+import { richBox } from './oblikovanje.js';
+import { isRich } from './polja.js';
 import { similarLooks } from './sekcije.js';
-import { createWriter, toMarkdown } from './tekst.js';
+import { createWriter, isAllowedInline, toInline, toMarkdown } from './tekst.js';
 
 const GAP = 10;
 const TEXTS = 'tekstovi.json/';
@@ -27,11 +30,12 @@ const SWITCHES = '[data-entry], [data-issue], [data-filter-field], [data-categor
 const TEXT_BLOCK = '.prose[data-edit] > .embed';        // a video inside a text
 const DOCUMENTS = '.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.xls,.xlsx,.ods,.txt,.zip';
 
-/** The text of an element as it is written in JSON; bold is between **. */
+/** The text of an element as it is written in JSON, of a title, a name or a button. */
 const sourceOf = (element) => [...element.childNodes].map((node) => {
   if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
   if (node.nodeName === 'BR') return ' ';
-  return /^(STRONG|B)$/.test(node.nodeName) ? `**${sourceOf(node)}**` : sourceOf(node);
+  const mark = /^(STRONG|B)$/.test(node.nodeName) ? '**' : /^(EM|I)$/.test(node.nodeName) ? '_' : '';
+  return `${mark}${sourceOf(node)}${mark}`;
 }).join('');
 const clean = (text) => text.replace(/[ \t\r\n]+/g, ' ').trim();
 /** A news and the page "O projektu" have a whole version in each language, so there is no strip with a translation under every text. */
@@ -56,7 +60,7 @@ export function createCanvas(frame, editor) {
   let doc;                 // the page in the frame
   let layer;               // buttons and labels drawn over the page
   let writer;              // the bar over a longer text
-  let typing = null;       // { element, place, article }: the text being typed
+  let typing = null;       // { element, place, article, rich }: the text being typed
   let pop = null;          // { element, anchor, build, strip }: the open card or strip
   let hovered = null;      // place of the item under the pointer, or a picture inside the text of a news
   const { safely } = editor.form;
@@ -83,7 +87,7 @@ export function createCanvas(frame, editor) {
     if (field?.type === 'article') return true;
     if (categoryAt(places[0]) && editor.lang() === 'hr' && editor.form.isFixedCategory(categoryAt(places[0]))) return false;
     return places.length === 1 && ['text', 'number', 'both', 'bothLong'].includes(field?.type)
-      && clean(sourceOf(element)) === clean(shownText(places[0]));
+      && (isRich(field) ? clean(element.textContent) === clean(plainText(shownText(places[0]))) : clean(sourceOf(element)) === clean(shownText(places[0])));
   }
   /** The element that shows this value, the link that leads there, or the button that adds it. */
   const holderOf = (wanted) => $$(EDITABLE, doc).find((element) => placesOf(element).includes(wanted)) ?? $(`[data-link="${CSS.escape(wanted)}"], [data-add="${CSS.escape(wanted)}"]`, doc);
@@ -129,9 +133,10 @@ export function createCanvas(frame, editor) {
     if (categoryAt(place)) editor.form.nameCategory(categoryAt(place));
     editor.hold(true);
     const article = editor.field(place).type === 'article';
+    const rich = isRich(editor.field(place));
     const restoreButton = replaceButton(element);
-    typing = { element, place, article, restoreButton };
-    element.setAttribute('contenteditable', article ? 'true' : 'plaintext-only');
+    typing = { element, place, article, rich, restoreButton };
+    element.setAttribute('contenteditable', article || rich ? 'true' : 'plaintext-only');
     if (element.contentEditable !== element.getAttribute('contenteditable')) element.contentEditable = 'true';   // older browsers
     element.classList.add('is-typing');
     element.lang = languageOf(place);
@@ -141,15 +146,16 @@ export function createCanvas(frame, editor) {
       if (article) doc.getSelection().collapse(element, 0); else doc.getSelection().selectAllChildren(element);
     }
     if (restoreButton && event) { event.preventDefault(); cursorAt(element, event); }
-    if (article) writer.start(element);
-    else if (linkOf(element) || (isTranslated(place) && !hasVersions(place))) openStrip(element, place);
+    if (article || rich) writer.start(element, { short: rich });
+    if (article) { drawTools(); return; }
+    if (linkOf(element) || (isTranslated(place) && !hasVersions(place))) openStrip(element, place);
     drawTools();
   }
 
   function typed() {
-    const { element, place, article } = typing;
+    const { element, place, article, rich } = typing;
     if (article) { setText(place, languageOf(place), toMarkdown(element)); return; }
-    const text = clean(sourceOf(element));
+    const text = rich ? toInline(element) : clean(sourceOf(element));
     if (!text) element.replaceChildren();     // browsers leave a <br>, and then it isn't empty
     setText(place, languageOf(place), text);
   }
@@ -165,9 +171,9 @@ export function createCanvas(frame, editor) {
 
   function stopTyping() {
     if (!typing) return;
-    const { element, article, restoreButton } = typing;
+    const { element, article, rich, restoreButton } = typing;
     typing = null;
-    if (article) writer.stop();
+    if (article || rich) writer.stop();
     element.removeAttribute('contenteditable');
     element.removeAttribute('lang');
     element.classList.remove('is-typing');
@@ -212,26 +218,27 @@ export function createCanvas(frame, editor) {
 
   function translationRow(element, place) {
     const other = editor.lang() === 'hr' ? 'en' : 'hr';
-    const area = h('textarea', {
-      rows: 1, lang: other, value: valueAt(place)?.[other] ?? '',
-      placeholder: tr(other === 'en' ? 'Engleski prijevod' : 'Hrvatski tekst'), 'aria-label': tr(other === 'en' ? 'Engleski prijevod' : 'Hrvatski tekst'),
-      oninput: () => { setText(place, other, clean(area.value)); grow(); },
-      onkeydown: (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); close(); }
-        if (event.key === 'Tab') { event.preventDefault(); if (event.shiftKey) startTyping(element, { select: true }); else typeNext(element, 1); }
-      },
-    });
+    const rich = isRich(editor.field(place));
+    const value = valueAt(place)?.[other] ?? '';
+    const label = tr(other === 'en' ? 'Engleski prijevod' : 'Hrvatski tekst');
+    const written = () => { setText(place, other, clean(area.value)); grow(); };
+    const keydown = (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); close(); }
+      if (event.key === 'Tab') { event.preventDefault(); if (event.shiftKey) startTyping(element, { select: true }); else typeNext(element, 1); }
+    };
+    const area = rich ? richBox({ value, lang: other, label, placeholder: label, changed: written, keydown })
+      : h('textarea', { rows: 1, lang: other, value, placeholder: label, 'aria-label': label, oninput: written, onkeydown: keydown });
     const translate = h('button', { type: 'button', class: 'pop__translate', title: tr('Prevedi automatski'), onclick: () => safely(async () => {
       translate.disabled = true;
-      try { area.value = await editor.translate(shownText(place), editor.lang(), other); setText(place, other, clean(area.value)); grow(); } finally { translate.disabled = false; }
+      try { area.value = await editor.translate(shownText(place), editor.lang(), other, rich); setText(place, other, clean(area.value)); grow(); } finally { translate.disabled = false; }
     }) }, tr('Prevedi'));
-    const grow = () => { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; placePop(); };
+    const grow = () => { if (rich) { placePop(); return; } area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; placePop(); };
     return Object.assign(h('div', { class: 'pop__row' }, h('span', { class: 'both__lang', 'aria-hidden': 'true' }, other.toUpperCase()), area, translate), { grow });
   }
 
   function typeNext(element, step) {
-    // Inside an item the keys stay in it: after its last text the typing ends. The title of a section is a part of it.
-    const item = (element.matches('.section-title') ? element.parentElement : element).closest('[data-item]');
+    // Inside an item the keys stay in it: after its last text the typing ends. The title of a section is a part of it, and the summary of a news.
+    const item = (element.matches('.section-title, .article__summary') ? element.parentElement : element).closest('[data-item]');
     const all = $$(EDITABLE, item ?? doc).filter((other) => other === element || (other.checkVisibility?.({ visibilityProperty: true }) && isInline(other)));
     const next = all[all.indexOf(element) + step];
     if (!next) { close(); return; }
@@ -320,9 +327,11 @@ export function createCanvas(frame, editor) {
     const maxLeft = Math.max(GAP, document.documentElement.clientWidth - width - GAP);
 
     let left = around ? around.left + GAP : strip ? box.left - 10 : box.left + box.width / 2 - width / 2;
-    let top = box.bottom + GAP;
+    // The strip is over or under the bar with bold and italic too
+    const bar = strip && writer.isOn() ? boxOf(writer.element) : box;
+    let top = Math.max(box.bottom, bar.bottom) + GAP;
     if (top > maxTop) {
-      const above = box.top - GAP - height;
+      const above = Math.min(box.top, bar.top) - GAP - height;
       if (above >= minTop) top = above;
       else if (!strip && box.right + GAP <= maxLeft) { left = box.right + GAP; top = box.top; }
       else if (!strip && box.left - GAP - width >= GAP) { left = box.left - GAP - width; top = box.top; }
@@ -592,7 +601,7 @@ export function createCanvas(frame, editor) {
     const element = target(event);
     if (!element && find(SWITCHES)) return;
     if (element) { take(event); if (element !== typing?.element) activate(element); return; }
-    if (find('[data-news]')) { take(event); editor.openNews(find('[data-news]').dataset.news); return; }
+    if (find('[data-news]') && !find('[data-read]')) { take(event); editor.openNews(find('[data-news]').dataset.news); return; }
     if (find('a:not([href^="#"], [download])')) { take(event); editor.follow(find('a').getAttribute('href')); }
   }
 
@@ -601,8 +610,10 @@ export function createCanvas(frame, editor) {
       if (layer.contains(event.target)) return;
       if (writer.key(event) || event.key === 'Tab') event.preventDefault();
     } else if (typing) {
+      if (layer.contains(event.target)) return;
+      if (typing.rich && writer.key(event)) event.preventDefault();
       if (event.key === 'Enter') { event.preventDefault(); if (hasVersions(typing.place)) typeNext(typing.element, 1); else close(); }
-      if (event.key === 'Tab') { event.preventDefault(); const area = !event.shiftKey && pop && $('textarea, input', pop.element); if (area) { window.focus(); area.focus(); } else typeNext(typing.element, event.shiftKey ? -1 : 1); }
+      if (event.key === 'Tab') { event.preventDefault(); const area = !event.shiftKey && pop && $('textarea, input, .rich__text', pop.element); if (area) { window.focus(); area.focus(); } else typeNext(typing.element, event.shiftKey ? -1 : 1); }
     } else if (event.key === 'Enter' && event.target.matches?.(EDITABLE)) { take(event); activate(event.target); return; }
     if (event.key === 'Escape') { if (typing || pop) event.preventDefault(); close(); }      // the first one ends the typing, not the card of the page around it
     editor.shortcut(event, !!typing);
@@ -629,7 +640,7 @@ export function createCanvas(frame, editor) {
     markSection(tools.contains(event.target));
     if (layer.contains(event.target)) { tip.hidden = true; hoverItem(hovered); return; }
     hoverItem(event.target.closest('[data-item]')?.dataset.item ?? event.target.closest(TEXT_BLOCK));
-    drawTip(target(event) ?? event.target.closest('[data-news]'));
+    drawTip(target(event) ?? (event.target.closest('[data-read]') ? null : event.target.closest('[data-news]')));
   }
 
   function drop(event) {
@@ -652,8 +663,8 @@ export function createCanvas(frame, editor) {
       waiting = false;
       for (const element of $$('[data-i18n]:not([tabindex])', doc)) element.tabIndex = 0;
       drawTools();
-      placePop();
       writer.place();
+      placePop();
     });
   }
 
@@ -667,7 +678,7 @@ export function createCanvas(frame, editor) {
     layer.append(tools, tip, grip);
     relabel();
     doc.body.append(layer);
-    writer = createWriter(layer, { typed: () => { if (typing?.article) typed(); } });
+    writer = createWriter(layer, { typed: () => { if (typing?.article || typing?.rich) typed(); } });
 
     const on = (type, handler, options = true) => doc.addEventListener(type, handler, options);
     on('pointerdown', resize);
@@ -679,7 +690,7 @@ export function createCanvas(frame, editor) {
     on('keydown', key);
     on('mouseover', hover);
     doc.documentElement.addEventListener('mouseleave', () => { hoverItem(null); tip.hidden = true; markSection(false); });
-    on('input', (event) => { if (!typing?.element.contains(event.target)) return; if (typing.article) writer.written(); typed(); });
+    on('input', (event) => { if (!typing?.element.contains(event.target)) return; if (typing.article || typing.rich) writer.written(/^format/.test(event.inputType)); typed(); });
     on('focusout', (event) => {
       if (!typing?.element.contains(event.target)) return;
       if (!typing.article) { stopTyping(); return; }
@@ -689,18 +700,18 @@ export function createCanvas(frame, editor) {
     on('beforeinput', (event) => {
       if (layer.contains(event.target)) return;
       const blocked = typing?.article && !event.target.closest('figcaption') ? /^format(?!Bold|Italic)/ : /^(insertParagraph|insertLineBreak|format)/;
-      if (blocked.test(event.inputType) || (typing && isNumber(typing.place) && /\D/.test(event.data ?? ''))) event.preventDefault();
+      if ((typing?.rich ? !isAllowedInline(event.inputType) : blocked.test(event.inputType)) || (typing && isNumber(typing.place) && /\D/.test(event.data ?? ''))) event.preventDefault();
     });
     on('paste', (event) => {
       if (!typing || layer.contains(event.target)) return;
       event.preventDefault();
-      if (typing.article) writer.paste(event.clipboardData); else { const text = clean(event.clipboardData.getData('text/plain')); doc.execCommand('insertText', false, isNumber(typing.place) ? text.replace(/\D/g, '') : text); }
+      if (typing.article || typing.rich) writer.paste(event.clipboardData); else { const text = clean(event.clipboardData.getData('text/plain')); doc.execCommand('insertText', false, isNumber(typing.place) ? text.replace(/\D/g, '') : text); }
     });
     on('selectionchange', () => writer.mark());
     on('dragstart', (event) => event.preventDefault());
     on('dragover', (event) => event.preventDefault());
     on('drop', drop);
-    on('scroll', () => { tip.hidden = true; placePop(); writer.place(); if (itemAt(hovered)?.matches?.(SECTION)) drawTools(); }, { passive: true, capture: true });
+    on('scroll', () => { tip.hidden = true; writer.place(); placePop(); if (itemAt(hovered)?.matches?.(SECTION)) drawTools(); }, { passive: true, capture: true });
     frame.contentWindow.addEventListener('resize', refresh);
     new MutationObserver((changes) => { if (changes.some((change) => !layer.contains(change.target))) refresh(); })
       .observe(doc.body, { childList: true, subtree: true, characterData: true });

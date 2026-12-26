@@ -75,11 +75,11 @@ export const ENGLISH = {
   'Mreža': 'Network', 'Društvene mreže': 'Social networks', 'Dodaj mrežu': 'Add network',
 
   // Fields: a news
-  'Naslov vijesti': 'Title of the article', 'Sažetak: jedna do dvije rečenice': 'Summary: one or two sentences', 'Datum': 'Date',
+  'Naslov vijesti': 'Title of the article', 'Tekst za pregled': 'Preview text', 'Jedna do dvije rečenice': 'One or two sentences', 'tekst vijesti': 'text of the article', 'Datum': 'Date',
   'Kategorije': 'Categories', 'Kategorija': 'Category', 'Nova kategorija': 'New category', 'Uredi kategoriju': 'Edit category',
   'Boja': 'Colour', 'Druga boja': 'Another colour', 'Ta kategorija već postoji.': 'That category already exists.',
   'Faza časopisa': 'Phase of the journal', 'bez faze': 'no phase', 'Ime autora': 'Name of the author',
-  'Naslovna fotografija': 'Cover photo', 'Naslovna fotografija vidi se samo u bloku vijesti.': 'The cover photo is shown only in the news block.', 'Opis fotografije': 'Photo description', 'Fotogalerija': 'Gallery', 'Fotografija': 'Photo', 'Dodaj fotografije': 'Add photos',
+  'Naslovna fotografija': 'Cover photo', 'Opis fotografije': 'Photo description', 'Fotogalerija': 'Gallery', 'Fotografija': 'Photo', 'Dodaj fotografije': 'Add photos',
   'Dokumenti': 'Documents', 'Dokument': 'Document', 'Dodaj dokument': 'Add document', 'Naziv dokumenta': 'Name of the document',
 
   // Fields: the sections of "O projektu"
@@ -88,7 +88,7 @@ export const ENGLISH = {
   'Tekst i fotografija': 'Text and photo', 'Fotografija i tekst': 'Photo and text', 'Kartice': 'Cards', 'Osobe': 'People', 'Koraci': 'Steps', 'Brojke': 'Numbers', 'Fotografije': 'Photos',
 
   // "Svi tekstovi"
-  'Naslovi i gumbi': 'Titles and buttons', 'Traži tekst': 'Search the texts', 'Traži tekst…': 'Search the texts…', 'Tekst između ** je podebljan.': 'Text between ** is bold.', '{marks} ostavite: ondje dođe broj.': 'Leave {marks}: a number goes there.',
+  'Naslovi i gumbi': 'Titles and buttons', 'Traži tekst': 'Search the texts', 'Traži tekst…': 'Search the texts…', '{marks} ostavite: ondje dođe broj.': 'Leave {marks}: a number goes there.',
   'Izbornik': 'Navigation', 'Ukratko o projektu': 'The project in brief', 'Stranica jedne vijesti': 'Page of an article', 'Kategorije vijesti': 'News categories', 'Časopis': 'Journal', 'Tijek': 'Timeline',
   'STEAM područja': 'STEAM fields', 'Citati': 'Quotes', 'Podnožje': 'Footer', 'QR kod': 'QR code', 'Opis za tražilice': 'Description for search engines',
 };

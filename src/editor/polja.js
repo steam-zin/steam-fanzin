@@ -3,8 +3,10 @@
 //
 // part:  { file, name, page, target, fields }   one JSON file; target = where on the page it is
 // field: { key, label, type, hint, optional, required }   key '' = the part or the item itself;
+//        empty: what is written on the page while there is no text (else the label);
 //        required: the same as checkContent() asks for, so a mistake can be shown where it is
 //   text, both, bothLong, number        typed on the page; both = { hr, en }
+//        rich: it can have bold and italic words, as every bothLong (isRich)
 //   article                             a longer text with bold, lists…, typed on the page (tekst.js)
 //   month, date, url, choice (options), color, presets
 //   schoolYear                          one of the school years of the journal
@@ -168,13 +170,13 @@ const PARTS = [
 /** A news item ("<id>.md" in the content, see vijesti.js). */
 export const NEWS_FIELDS = [
   { key: 'title', label: 'Naslov vijesti', type: 'both', required: true },
-  { key: 'summary', label: 'Sažetak: jedna do dvije rečenice', type: 'both', required: true },
+  { key: 'summary', label: 'Tekst za pregled', rich: true, empty: 'Jedna do dvije rečenice', type: 'both' },
   { key: 'date', title: 'Datum', label: 'Datum', type: 'date', required: true },
   { key: 'categories', title: 'Kategorije', label: 'Kategorija', one: 'Kategorija', type: 'categories', required: true },
   { key: 'phase', label: 'Faza časopisa', type: 'phase' },
   { key: 'author', label: 'Ime autora', type: 'text' },
   { key: 'image', label: 'Naslovna fotografija', type: 'image', maxSize: 1920, kind: 'naslovna', photo: true, part: 'imagePart' },
-  { key: 'imagePart', title: 'Dio slike', type: 'part', optional: true, image: 'image', ratio: 16 / 10, help: 'Povucite okvir na dio slike koji se vidi u bloku vijesti.' },
+  { key: 'imagePart', title: 'Dio slike', type: 'part', optional: true, image: 'image', ratio: 16 / 9, help: 'Povucite okvir na dio slike koji se vidi u bloku vijesti.' },
   sectionsField(NEWS_LOOKS),
   {
     key: 'gallery', type: 'list', title: 'Fotogalerija', one: 'Fotografija', add: 'Dodaj fotografije',
@@ -186,6 +188,9 @@ export const NEWS_FIELDS = [
     fields: [{ key: 'name', label: 'Naziv dokumenta', type: 'text' }],
   },
 ];
+/** The sentences in tekstovi.json. */
+export const RICH_TEXTS = ['footer.funding', 'activities.empty', 'news.noResults'];
+
 /** Groups of tekstovi.json by the first word of the key; page and target are where they are seen. */
 export const TEXT_GROUPS = [
   { id: 'nav', title: 'Izbornik', page: 'index.html', target: '#main' },
@@ -208,7 +213,7 @@ export const TEXT_GROUPS = [
 export const ISSUE_KEYS = ['id', 'number', 'schoolYear', 'published', 'pages', 'copies', 'cover', 'link', 'articles', 'pictures'];
 
 const inLanguage = ({ ...field }) => {
-  for (const key of ['label', 'title', 'one', 'add', 'hint', 'optional']) if (typeof field[key] === 'string') field[key] = tr(field[key]);
+  for (const key of ['label', 'title', 'one', 'add', 'hint', 'empty', 'optional']) if (typeof field[key] === 'string') field[key] = tr(field[key]);
   if (Array.isArray(field.placeholder)) field.placeholder = field.placeholder.map((text) => tr(text));
   if (field.type === 'choice') field.options = field.options.map(([id, name]) => [id, tr(name)]);
   if (field.type === 'presets') field.options = field.options.map(([name, colors]) => [tr(name), colors]);
@@ -233,4 +238,6 @@ export function fieldsOf(parts) {
   return fields;
 }
 
-export const fieldAt = (fields, place) => fields.get(anyItem(place)) ?? (place.startsWith(`${CONTENT_FILES.texts}/`) ? { label: tr('Tekst'), type: 'both' } : null);
+export const fieldAt = (fields, place) => fields.get(anyItem(place)) ?? (place.startsWith(`${CONTENT_FILES.texts}/`) ? { label: tr('Tekst'), type: 'both', rich: RICH_TEXTS.includes(place.split('/')[1]) } : null);
+/** Can some of its words be bold or in italics: sentences can, titles, names and buttons can't. It is shown with richText() (lib/markdown.js). */
+export const isRich = (field) => !!field && (field.type === 'bothLong' || !!field.rich);

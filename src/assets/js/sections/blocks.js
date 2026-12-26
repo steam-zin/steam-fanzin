@@ -5,16 +5,19 @@
 
 import { localize, t } from '../lib/i18n.js';
 import { escapeHtml, partStyle } from '../lib/format.js';
-import { renderMarkdown, stripMarkdown } from '../lib/markdown.js';
+import { plainText, renderMarkdown, richText, stripMarkdown } from '../lib/markdown.js';
 import { openLightbox } from '../lib/lightbox.js';
 import { siteUrl } from '../lib/paths.js';
 import { addButton, edit, isEditing, listItem, longTextOf, textOf } from '../lib/edit.js';
+
+/** These can have bold and italic words (isRich in src/editor/polja.js). */
+const RICH = ['text', 'bio', 'quote', 'caption'];
 
 /** An element with a text: `key` of `owner`. An empty one is only in the editor, where it can be filled in. */
 function part(tag, owner, key, className = '') {
   const value = owner[key];
   const text = typeof value === 'string' ? value : textOf(value, localize);
-  return text || isEditing() ? `<${tag}${className && ` class="${className}"`}${edit([owner, key])}>${escapeHtml(text)}</${tag}>` : '';
+  return text || isEditing() ? `<${tag}${className && ` class="${className}"`}${edit([owner, key])}>${(RICH.includes(key) ? richText : escapeHtml)(text)}</${tag}>` : '';
 }
 
 function prose(section) {
@@ -47,7 +50,7 @@ const list = (tag, section, key, item, className) => `
 function photo(section) {
   if (!section.photo) return isEditing() ? `<div class="block__photo block__photo--empty">${addButton([section, 'photo'])}</div>` : '';
   return `<figure class="block__photo"${listItem(section, 'photo')}>
-        <img${edit([section, 'photo'])} ${picture(section.photo)} alt="${escapeHtml(localize(section.caption))}">
+        <img${edit([section, 'photo'])} ${picture(section.photo)} alt="${escapeHtml(plainText(localize(section.caption)))}">
         ${part('figcaption', section, 'caption')}
       </figure>`;
 }

@@ -344,7 +344,7 @@
 }
 .news-card__media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-bottom: 2px solid var(--ink);
   background: var(--brand-soft);
@@ -358,16 +358,21 @@
 .news-card__title { font-size: 1.2rem; line-height: 1.3; }
 .news-card__title a { text-decoration: none; }
 .news-card__title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }   /* whole card is clickable */
-.news-card__summary {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: .975rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.news-card__lead { color: var(--ink-2); font-size: .975rem; }
+.news-card__summary { margin: 0; overflow-wrap: anywhere; }
+/* "Pročitaj više": the card grows over the others, which stay as they are (lib/read-more.js) */
+.news-card__read { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .15rem; padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.news-card__read:hover { text-decoration: underline; text-underline-offset: .2em; }
+.news-card__read svg { width: 16px; height: 16px; }
+.news-card__whole, .news-card.is-open .news-card__summary { display: none; }
+.news-card.is-open .news-card__whole { display: block; }
+.news-card__whole .news-card__read { margin-top: .5rem; }
+.news-card__text { position: relative; z-index: 2; overflow-wrap: anywhere; }      /* over the link of the card, so it can be selected and scrolled */
+.news-card__text p { margin: 0; }
+.news-card__text p + p { margin-top: .7rem; }
+.news-card.is-moving .news-card__lead { overflow: hidden; }
+.news-card.is-over { z-index: 6; box-shadow: var(--shadow-lg); }
+.news-card.is-over .news-card__text { max-height: min(24rem, 60vh); overflow-y: auto; overscroll-behavior: contain; }
 .news-card__date { margin-top: auto; padding: .9rem 2.5rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--muted); }
 /* The corner with the arrow, like the plus on the partners */
 .news-card__more {

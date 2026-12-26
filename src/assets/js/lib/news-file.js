@@ -16,7 +16,7 @@
 //   datum: 2026-11-04
 //   kategorija: Časopis            (from sadrzaj/kategorije.json; more of them: ["Časopis", "Radionica"])
 //   faza: "Broj 3 2026./2027.: Informacijska pismenost"   (optional, for category Časopis: from "Tijek", see phases.js)
-//   sazetak: "Jedna do dvije rečenice za karticu na naslovnici."
+//   sazetak: "Jedna do dvije rečenice."      (optional, only on the card; without it the card shows the beginning of the text)
 //   slika: naslovna.jpg            (only on the card in the block of news)
 //   dio_slike: "50% 30% 1.6"       (optional: which part of the photo is seen on the card, and how much larger; chosen in the editor)
 //   galerija: ["1.jpg", "2.jpg"]
@@ -169,7 +169,7 @@ export function newsFromFile(folder, text, { mediaBase = 'vijesti/' } = {}) {
   if (!data.naslov) errors.push('Nedostaje naslov ("naslov:").');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.push(`Datum mora biti u obliku 2026-11-04 (sada: "${date}").`);
   if (!categories.length) warnings.push('Nema kategorije ("kategorija:") – koristi se "Projekt".');
-  if (!data.sazetak) warnings.push('Nema sažetka ("sazetak:") – kartica na naslovnici bit će bez opisa.');
+  if (!(Array.isArray(data.odjeljci) ? data.odjeljci : []).some(({ text }) => text?.hr?.trim())) warnings.push('Nema teksta vijesti ("odjeljci:").');
   if (errors.length) return { item: null, errors, warnings };
 
   return {
@@ -215,14 +215,14 @@ export function newsToFile(id, news, phase) {
   add('datum', news.date, true);
   add('kategorija', news.categories.length > 1 ? news.categories : news.categories[0]);
   add('faza', phase);
-  add('sazetak', text(news.summary.hr));
+  add('sazetak', text(news.summary?.hr));
   add('slika', name(news.image), true);
   if (news.image) add('dio_slike', news.imagePart);
   add('galerija', news.gallery.map(name));
   add('dokumenti', news.documents.map((doc) => ({ datoteka: name(doc.file), naziv: text(doc.name) || name(doc.file) })));
   add('autor', text(news.author));
   add('naslov_en', text(news.title.en));
-  add('sazetak_en', text(news.summary.en));
+  add('sazetak_en', text(news.summary?.en));
   if (news.sections.length) {
     const sections = JSON.stringify(news.sections.map((section) => withPictures(section, name)), null, 2)
       .replace(/\{\s*("hr": "(?:[^"\\]|\\.)*"),\s*("en": "(?:[^"\\]|\\.)*")\s*\}/g, '{ $1, $2 }');      // a text in both languages in one line

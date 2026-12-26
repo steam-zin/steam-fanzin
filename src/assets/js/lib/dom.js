@@ -8,6 +8,7 @@ import { SITE_ROOT } from './paths.js';
 const SIGNS = {
   close: 'm3.5 3.5 11 11M14.5 3.5l-11 11',
   up: 'M9 15V3M4 8l5-5 5 5', down: 'M9 3v12M4 10l5 5 5-5', left: 'M15 9H3M8 4 3 9l5 5', right: 'M3 9h12M10 4l5 5-5 5',
+  more: 'm4 6.5 5 5 5-5', less: 'm4 11.5 5-5 5 5',
   edit: 'm11.5 3.5 3 3L6.5 14.5l-3.5.5.5-3.5z',
   part: 'M5 1.5v11.5h11.5M1.5 5h11.5v11.5',
 };
