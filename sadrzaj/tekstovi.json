@@ -58,7 +58,10 @@
   "partners.title": { "hr": "Partneri", "en": "Partners" },
   "partners.since": { "hr": "Partner od školske godine", "en": "Partner since the school year" },
   "partners.choose": { "hr": "Odaberi školsku godinu", "en": "Choose a school year" },
-  "article.copy": { "hr": "Kopiraj poveznicu", "en": "Copy link" },
+  "article.copy": {
+    "hr": "Kopiraj poveznicu",
+    "en": "https://mzom.gov.hr/vijesti/odluka-o-sufinanciranju-projekata-i-programa-rada-s-darovitim-ucenicima-u-osnovnim-i-srednjim-skolama-u-skolskoj-godini-2026-2027/8171"
+  },
   "article.related": { "hr": "Još vijesti", "en": "More news" },
   "article.close": { "hr": "Zatvori", "en": "Close" },
   "article.gallery": { "hr": "Fotogalerija", "en": "Photo gallery" },
